@@ -16,6 +16,8 @@ namespace SimuladorDeWindowsForm
         FlightPlanList ListaVuelos = new FlightPlanList();
         bool enConflicto = false;
         // esto me servirá como variable para el conflicto, en el buttonPredicción
+       
+        int multiplicadorVelocidad = 1; // velocidad de reproducción: 1, 2 o 3
 
         public FormSimulacion()
         {
@@ -111,6 +113,7 @@ namespace SimuladorDeWindowsForm
                 timerSimulacion.Stop();
                 btnSimulacionAutomatica.Text = "Iniciar simulación automática";
                 btnMover.Enabled = true;
+                ActualizarBotonMover();
             }
             for (int i = 0; i < ListaVuelos.GetNumber(); i++)
             {
@@ -119,6 +122,8 @@ namespace SimuladorDeWindowsForm
             }
 
             ListaVuelos.LimpiarHistorial();
+            ActualizarTimeline();
+            ActualizarBotonMover();
             buttonDeshacer.Enabled = false; // Limpiar el historial de estados anteriores al cargar la simulación
             panelEspacioAereo.Invalidate();
 
@@ -128,17 +133,25 @@ namespace SimuladorDeWindowsForm
                 FormConflicto f = new FormConflicto();
                 f.SetListaConflictos(hayConflicto);
                 f.ShowDialog();
+                ActualizarTimeline();
             }
 
 
+        }
+        // Mover solo está activo si la simulación automática no corre y todavía quedan vuelos en el aire.
+        private void ActualizarBotonMover()
+        {
+            btnMover.Enabled = !timerSimulacion.Enabled && !ListaVuelos.HasAllArrived();
         }
         // Avanza un ciclo de simulación manualmente y redibuja el panel.
         private void btnMover_Click(object sender, EventArgs e)
         {
 
-            ListaVuelos.MoverTodosVuelos();
+            ListaVuelos.AvanzarPaso();
             buttonDeshacer.Enabled = ListaVuelos.PuedeDeshacer();
             enConflicto = ListaVuelos.HayConflictoTiempoReal();
+            ActualizarTimeline();
+            ActualizarBotonMover();
             panelEspacioAereo.Invalidate();
         }
         // Detecta si el clic cae sobre un avión y, si es así, abre su información.
@@ -184,7 +197,7 @@ namespace SimuladorDeWindowsForm
         {
             if (timerSimulacion.Enabled == false)
             {
-                timerSimulacion.Interval = 200;
+                timerSimulacion.Interval = 200 / multiplicadorVelocidad;
                 timerSimulacion.Start();
                 btnSimulacionAutomatica.Text = "Detener simulación automática";
                 btnMover.Enabled = false;
@@ -194,6 +207,7 @@ namespace SimuladorDeWindowsForm
                 timerSimulacion.Stop();
                 btnSimulacionAutomatica.Text = "Iniciar simulación automática";
                 btnMover.Enabled = true;
+                ActualizarBotonMover();
             }
         }
 
@@ -205,13 +219,15 @@ namespace SimuladorDeWindowsForm
                 timerSimulacion.Stop();
                 btnSimulacionAutomatica.Text = "Iniciar simulación automática";
                 btnMover.Enabled = true;
+                ActualizarBotonMover();
             }
             else
             {
 
-                ListaVuelos.MoverTodosVuelos();
+                ListaVuelos.AvanzarPaso();
                 buttonDeshacer.Enabled = ListaVuelos.PuedeDeshacer();
                 enConflicto = ListaVuelos.HayConflictoTiempoReal();
+                ActualizarTimeline();
                 panelEspacioAereo.Invalidate();
             }
 
@@ -243,6 +259,7 @@ namespace SimuladorDeWindowsForm
                 timerSimulacion.Stop();
                 btnSimulacionAutomatica.Text = "Iniciar simulación automática";
                 btnMover.Enabled = true;
+                ActualizarBotonMover();
             }
             for (int i = 0; i < ListaVuelos.GetNumber(); i++)
             {
@@ -250,6 +267,8 @@ namespace SimuladorDeWindowsForm
                 ListaVuelos.GetFlightPlan(i).RestaurarVelocidadesOriginales();
             }
             ListaVuelos.LimpiarHistorial();
+            ActualizarTimeline();
+            ActualizarBotonMover();
             buttonDeshacer.Enabled = false; // Limpiar el historial de estados anteriores al reiniciar la simulación
             panelEspacioAereo.Invalidate();
             FlightPlanList hayConflicto = ListaVuelos.EncontrarConflicto();
@@ -258,6 +277,7 @@ namespace SimuladorDeWindowsForm
                 FormConflicto f = new FormConflicto();
                 f.SetListaConflictos(hayConflicto);
                 f.ShowDialog();
+                ActualizarTimeline();
             }
 
         }
@@ -270,6 +290,7 @@ namespace SimuladorDeWindowsForm
                 timerSimulacion.Stop();
                 btnSimulacionAutomatica.Text = "Iniciar simulación automática";
                 btnMover.Enabled = true;
+                ActualizarBotonMover();
             }
             FormCambiarVelocidad f = new FormCambiarVelocidad();
             f.SetListaVuelos(ListaVuelos);
@@ -282,6 +303,8 @@ namespace SimuladorDeWindowsForm
                     ListaVuelos.GetFlightPlan(i).Restart();
                 }
                 ListaVuelos.LimpiarHistorial();
+                ActualizarTimeline();
+                ActualizarBotonMover();
                 buttonDeshacer.Enabled = false; // Limpiar el historial de estados anteriores al cambiar la velocidad
                 FlightPlanList hayConflicto = ListaVuelos.EncontrarConflicto();
                 if (hayConflicto != null)
@@ -289,6 +312,7 @@ namespace SimuladorDeWindowsForm
                     FormConflicto f1 = new FormConflicto();
                     f1.SetListaConflictos(hayConflicto);
                     f1.ShowDialog();
+                    ActualizarTimeline();
                 }
                 panelEspacioAereo.Invalidate();
             }
@@ -303,6 +327,7 @@ namespace SimuladorDeWindowsForm
                 timerSimulacion.Stop();
                 btnSimulacionAutomatica.Text = "Iniciar simulación automática";
                 btnMover.Enabled = true;
+                ActualizarBotonMover();
             }
             FormNombrarTXT f = new FormNombrarTXT();
             f.SetFlightPlanList(ListaVuelos);
@@ -320,14 +345,64 @@ namespace SimuladorDeWindowsForm
                 timerSimulacion.Stop();
                 btnSimulacionAutomatica.Text = "Iniciar simulación automática";
                 btnMover.Enabled = true; // Activa el botón de deshacer si hay un estado anterior disponible
+                ActualizarBotonMover();
             }
             if (ListaVuelos.PuedeDeshacer()) // Comprobar si hay estados anteriores en la pila
             {
                 ListaVuelos.DeshacerPaso();
                 enConflicto = ListaVuelos.HayConflictoTiempoReal();
+                ActualizarTimeline();
+                ActualizarBotonMover();
                 panelEspacioAereo.Invalidate();
                 buttonDeshacer.Enabled = ListaVuelos.PuedeDeshacer(); // Comprueba si quedan más pasos en la pila; si ya no quedan (devuelve false), desactiva el botón Deshacer
             }
+        }
+        
+
+
+            
+        // Pone la barra de tiempo y su etiqueta al día con el estado de ListaVuelos.
+        // Primero se cambia el máximo y después el valor (si no, el valor podría quedar fuera de rango).
+        private void ActualizarTimeline()
+        {
+            trackBarTimeline.Maximum = Math.Max(ListaVuelos.GetPasosTotales(), ListaVuelos.GetPasoMaximo());
+            trackBarTimeline.Value = ListaVuelos.GetPasoActual();
+            lblPaso.Text = "Paso: " + ListaVuelos.GetPasoActual() + " / " + trackBarTimeline.Maximum;
+            ActualizarCronometro();
+        }
+
+        // Escribe el tiempo transcurrido según el paso actual (cada paso equivale a 200 ms de simulación a velocidad x1).
+        private void ActualizarCronometro()
+        {
+            int ms = ListaVuelos.GetPasoActual() * 200;
+            lblCronometro.Text = "Tiempo: " + TimeSpan.FromMilliseconds(ms).ToString(@"mm\:ss\.f");
+        }
+
+        // Cambia la velocidad de reproducción: x1 -> x2 -> x3 -> x1.
+        private void btnVelocidadReproduccion_Click(object sender, EventArgs e)
+        {
+            multiplicadorVelocidad++;
+            if (multiplicadorVelocidad > 3)
+                multiplicadorVelocidad = 1;
+            btnVelocidadReproduccion.Text = "Velocidad: x" + multiplicadorVelocidad;
+            timerSimulacion.Interval = 200 / multiplicadorVelocidad;
+        }
+
+        private void trackBarTimeLine_Scroll(object sender, EventArgs e)
+        {
+            if (timerSimulacion.Enabled == true)
+            {
+                timerSimulacion.Stop();
+                btnSimulacionAutomatica.Text = "Iniciar simulación automática";
+                btnMover.Enabled = true;
+                ActualizarBotonMover();
+            }
+            ListaVuelos.IrAPaso(trackBarTimeline.Value);
+            ActualizarTimeline();
+            ActualizarBotonMover();
+            enConflicto = ListaVuelos.HayConflictoTiempoReal();
+            buttonDeshacer.Enabled = ListaVuelos.PuedeDeshacer();
+            panelEspacioAereo.Invalidate();
         }
     }
 }

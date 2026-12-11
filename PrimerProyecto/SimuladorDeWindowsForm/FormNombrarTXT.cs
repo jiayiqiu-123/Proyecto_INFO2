@@ -55,5 +55,10 @@ namespace SimuladorDeWindowsForm
         {
             Close();
         }
+
+        private void FormNombrarTXT_Load(object sender, EventArgs e)
+        {
+
+        }
     }
 }

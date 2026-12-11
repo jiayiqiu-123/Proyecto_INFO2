@@ -37,9 +37,10 @@
             // 
             // Aceptar
             // 
-            this.Aceptar.Location = new System.Drawing.Point(83, 121);
+            this.Aceptar.Location = new System.Drawing.Point(55, 87);
+            this.Aceptar.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.Aceptar.Name = "Aceptar";
-            this.Aceptar.Size = new System.Drawing.Size(118, 45);
+            this.Aceptar.Size = new System.Drawing.Size(79, 32);
             this.Aceptar.TabIndex = 0;
             this.Aceptar.Text = "Aceptar";
             this.Aceptar.UseVisualStyleBackColor = true;
@@ -47,16 +48,18 @@
             // 
             // textBox1
             // 
-            this.textBox1.Location = new System.Drawing.Point(83, 74);
+            this.textBox1.Location = new System.Drawing.Point(55, 53);
+            this.textBox1.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.textBox1.Name = "textBox1";
-            this.textBox1.Size = new System.Drawing.Size(261, 28);
+            this.textBox1.Size = new System.Drawing.Size(175, 20);
             this.textBox1.TabIndex = 1;
             // 
             // Cancelar
             // 
-            this.Cancelar.Location = new System.Drawing.Point(226, 121);
+            this.Cancelar.Location = new System.Drawing.Point(151, 87);
+            this.Cancelar.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.Cancelar.Name = "Cancelar";
-            this.Cancelar.Size = new System.Drawing.Size(118, 45);
+            this.Cancelar.Size = new System.Drawing.Size(79, 32);
             this.Cancelar.TabIndex = 2;
             this.Cancelar.Text = "Cancelar";
             this.Cancelar.UseVisualStyleBackColor = true;
@@ -65,32 +68,36 @@
             // label1
             // 
             this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(83, 44);
+            this.label1.Location = new System.Drawing.Point(55, 32);
+            this.label1.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(215, 18);
+            this.label1.Size = new System.Drawing.Size(125, 13);
             this.label1.TabIndex = 3;
             this.label1.Text = "Nombra el documento txt";
             // 
             // label2
             // 
             this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(83, 30);
+            this.label2.Location = new System.Drawing.Point(55, 22);
+            this.label2.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(0, 18);
+            this.label2.Size = new System.Drawing.Size(0, 13);
             this.label2.TabIndex = 4;
             // 
             // FormNombrarTXT
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 18F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(437, 233);
+            this.ClientSize = new System.Drawing.Size(291, 168);
             this.Controls.Add(this.label2);
             this.Controls.Add(this.label1);
             this.Controls.Add(this.Cancelar);
             this.Controls.Add(this.textBox1);
             this.Controls.Add(this.Aceptar);
+            this.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.Name = "FormNombrarTXT";
             this.Text = "FormNombrarTXT";
+            this.Load += new System.EventHandler(this.FormNombrarTXT_Load);
             this.ResumeLayout(false);
             this.PerformLayout();
 

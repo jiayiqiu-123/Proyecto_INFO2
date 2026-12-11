@@ -42,6 +42,12 @@
             this.btnCambiarVelocidad = new System.Windows.Forms.Button();
             this.GuardarFlightPlanList = new System.Windows.Forms.Button();
             this.buttonDeshacer = new System.Windows.Forms.Button();
+            this.lblCronometro = new System.Windows.Forms.Label();
+            this.lblPaso = new System.Windows.Forms.Label();
+            this.btnVelocidadReproduccion = new System.Windows.Forms.Button();
+            this.trackBarTimeline = new System.Windows.Forms.TrackBar();
+            this.label5 = new System.Windows.Forms.Label();
+            ((System.ComponentModel.ISupportInitialize)(this.trackBarTimeline)).BeginInit();
             this.SuspendLayout();
             // 
             // panelEspacioAereo
@@ -175,11 +181,62 @@
             this.buttonDeshacer.UseVisualStyleBackColor = true;
             this.buttonDeshacer.Click += new System.EventHandler(this.buttonDeshacer_Click);
             // 
+            // lblCronometro
+            // 
+            this.lblCronometro.AutoSize = true;
+            this.lblCronometro.Location = new System.Drawing.Point(218, 30);
+            this.lblCronometro.Name = "lblCronometro";
+            this.lblCronometro.Size = new System.Drawing.Size(84, 13);
+            this.lblCronometro.TabIndex = 13;
+            this.lblCronometro.Text = "Tiempo: 00:00.0";
+            // 
+            // lblPaso
+            // 
+            this.lblPaso.AutoSize = true;
+            this.lblPaso.Location = new System.Drawing.Point(322, 30);
+            this.lblPaso.Name = "lblPaso";
+            this.lblPaso.Size = new System.Drawing.Size(60, 13);
+            this.lblPaso.TabIndex = 14;
+            this.lblPaso.Text = "Paso: 0 / 0";
+            // 
+            // btnVelocidadReproduccion
+            // 
+            this.btnVelocidadReproduccion.Location = new System.Drawing.Point(401, 25);
+            this.btnVelocidadReproduccion.Name = "btnVelocidadReproduccion";
+            this.btnVelocidadReproduccion.Size = new System.Drawing.Size(102, 22);
+            this.btnVelocidadReproduccion.TabIndex = 15;
+            this.btnVelocidadReproduccion.Text = "Velocidad x1";
+            this.btnVelocidadReproduccion.UseVisualStyleBackColor = true;
+            this.btnVelocidadReproduccion.Click += new System.EventHandler(this.btnVelocidadReproduccion_Click);
+            // 
+            // trackBarTimeline
+            // 
+            this.trackBarTimeline.Location = new System.Drawing.Point(221, 509);
+            this.trackBarTimeline.Name = "trackBarTimeline";
+            this.trackBarTimeline.Size = new System.Drawing.Size(592, 45);
+            this.trackBarTimeline.TabIndex = 16;
+            this.trackBarTimeline.TickStyle = System.Windows.Forms.TickStyle.Both;
+            this.trackBarTimeline.Scroll += new System.EventHandler(this.trackBarTimeLine_Scroll);
+            // 
+            // label5
+            // 
+            this.label5.AutoSize = true;
+            this.label5.Location = new System.Drawing.Point(134, 516);
+            this.label5.Name = "label5";
+            this.label5.Size = new System.Drawing.Size(81, 13);
+            this.label5.TabIndex = 18;
+            this.label5.Text = "Barra de tiempo";
+            // 
             // FormSimulacion
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(913, 541);
+            this.ClientSize = new System.Drawing.Size(939, 557);
+            this.Controls.Add(this.label5);
+            this.Controls.Add(this.trackBarTimeline);
+            this.Controls.Add(this.btnVelocidadReproduccion);
+            this.Controls.Add(this.lblPaso);
+            this.Controls.Add(this.lblCronometro);
             this.Controls.Add(this.buttonDeshacer);
             this.Controls.Add(this.GuardarFlightPlanList);
             this.Controls.Add(this.btnCambiarVelocidad);
@@ -196,6 +253,7 @@
             this.Name = "FormSimulacion";
             this.Text = "FormSimulacion";
             this.Load += new System.EventHandler(this.FormSimulacion_Load);
+            ((System.ComponentModel.ISupportInitialize)(this.trackBarTimeline)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -216,5 +274,10 @@
         private System.Windows.Forms.Button btnCambiarVelocidad;
         private System.Windows.Forms.Button GuardarFlightPlanList;
         private System.Windows.Forms.Button buttonDeshacer;
+        private System.Windows.Forms.Label lblCronometro;
+        private System.Windows.Forms.Label lblPaso;
+        private System.Windows.Forms.Button btnVelocidadReproduccion;
+        private System.Windows.Forms.TrackBar trackBarTimeline;
+        private System.Windows.Forms.Label label5;
     }
 }

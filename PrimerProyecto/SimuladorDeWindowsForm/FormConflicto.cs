@@ -38,5 +38,10 @@ namespace SimuladorDeWindowsForm
         {
             this.Close();
         }
+
+        private void FormConflicto_Load(object sender, EventArgs e)
+        {
+
+        }
     }
 }

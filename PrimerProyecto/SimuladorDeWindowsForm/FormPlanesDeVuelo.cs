@@ -87,6 +87,10 @@ namespace SimuladorDeWindowsForm
         {
             this.Close();
         }
-        
+
+        private void FormPlanesDeVuelo_Load(object sender, EventArgs e)
+        {
+
+        }
     }
 }

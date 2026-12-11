@@ -37,7 +37,8 @@
             // 
             this.label1.AutoSize = true;
             this.label1.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F);
-            this.label1.Location = new System.Drawing.Point(107, 130);
+            this.label1.Location = new System.Drawing.Point(80, 106);
+            this.label1.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(448, 18);
             this.label1.TabIndex = 0;
@@ -46,10 +47,10 @@
             // btnResolver
             // 
             this.btnResolver.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F);
-            this.btnResolver.Location = new System.Drawing.Point(168, 203);
-            this.btnResolver.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.btnResolver.Location = new System.Drawing.Point(126, 165);
+            this.btnResolver.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.btnResolver.Name = "btnResolver";
-            this.btnResolver.Size = new System.Drawing.Size(167, 62);
+            this.btnResolver.Size = new System.Drawing.Size(125, 50);
             this.btnResolver.TabIndex = 1;
             this.btnResolver.Text = "Resolver Conflicto";
             this.btnResolver.UseVisualStyleBackColor = true;
@@ -58,10 +59,10 @@
             // btnSinResolver
             // 
             this.btnSinResolver.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F);
-            this.btnSinResolver.Location = new System.Drawing.Point(437, 203);
-            this.btnSinResolver.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.btnSinResolver.Location = new System.Drawing.Point(328, 165);
+            this.btnSinResolver.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.btnSinResolver.Name = "btnSinResolver";
-            this.btnSinResolver.Size = new System.Drawing.Size(167, 62);
+            this.btnSinResolver.Size = new System.Drawing.Size(125, 50);
             this.btnSinResolver.TabIndex = 2;
             this.btnSinResolver.Text = "Continuar sin Resolver";
             this.btnSinResolver.UseVisualStyleBackColor = true;
@@ -69,15 +70,16 @@
             // 
             // FormConflicto
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(800, 450);
+            this.ClientSize = new System.Drawing.Size(600, 366);
             this.Controls.Add(this.btnSinResolver);
             this.Controls.Add(this.btnResolver);
             this.Controls.Add(this.label1);
-            this.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.Name = "FormConflicto";
             this.Text = "¡ALERTA CONFLICTO!";
+            this.Load += new System.EventHandler(this.FormConflicto_Load);
             this.ResumeLayout(false);
             this.PerformLayout();
 

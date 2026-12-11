@@ -68,5 +68,10 @@ namespace SimuladorDeWindowsForm
 
             Close();
         }
+
+        private void FormParametros_Load(object sender, EventArgs e)
+        {
+
+        }
     }
 }

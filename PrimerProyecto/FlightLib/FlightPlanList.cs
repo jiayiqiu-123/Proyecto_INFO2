@@ -70,6 +70,7 @@ namespace FlightLib
         public void MoverTodosVuelos()
         {
             GuardarEstadoAnterior();
+            futuroEstadosVuelo.Clear();
             int i = 0;
             while (i < number)
             {
@@ -390,12 +391,42 @@ namespace FlightLib
         /// Pila que guarda las copias de estados anteriores para poder deshacer pasos
         Stack<FlightPlan[]> historialEstadosVuelo = new Stack<FlightPlan[]>();
         // Indica si hay algún estado anterior al que volver (sirve para activar o desactivar el botón Deshacer).
+        
+        Stack<FlightPlan[]> futuroEstadosVuelo = new Stack<FlightPlan[]>();
+        /// Pila que guarda los estados "futuros" a los que se puede volver a avanzar tras retroceder
+        
+        // Devuelve el paso actual de la simulación (número de ciclos avanzados).
+        public int GetPasoActual()
+        {
+            return historialEstadosVuelo.Count;
+        }
+
+        // Devuelve el último paso al que se puede llegar en la línea de tiempo.
+        public int GetPasoMaximo()
+        {
+            return historialEstadosVuelo.Count + futuroEstadosVuelo.Count;
+        }
+
         // Devuelve true si hay al menos un estado guardado en la pila, o false si está vacía.
         public bool PuedeDeshacer()
         {
             return historialEstadosVuelo.Count > 0;
         }
 
+        // Indica si hay estados futuros guardados a los que se puede volver a avanzar.
+        public bool PuedeRehacer()
+        {
+            return futuroEstadosVuelo.Count > 0;
+        }
+
+        // Avanza un paso: si hay futuro guardado lo recupera; si no, simula un ciclo nuevo.
+        public void AvanzarPaso()
+        {
+            if (futuroEstadosVuelo.Count > 0)
+                RehacerPaso();
+            else
+                MoverTodosVuelos();
+        }
         // Crea una copia independiente del array actual de vuelos (vector) y la guarda en la pila antes de que los aviones avancen al siguiente paso.
         public void GuardarEstadoAnterior()
         {
@@ -412,16 +443,56 @@ namespace FlightLib
         {
             if (historialEstadosVuelo.Count > 0)
             {
+                futuroEstadosVuelo.Push(vector);
                 vector = historialEstadosVuelo.Pop();
             }
         }
 
-        // Vaciar la pila de estados anteriores 
-        // Después ya no se puede deshacer ningún paso
+        // Avanza un paso sin simular: recupera el estado del futuro y guarda el actual en el historial.
+        public void RehacerPaso()
+        {
+            if (futuroEstadosVuelo.Count > 0)
+            {
+                historialEstadosVuelo.Push(vector);
+                vector = futuroEstadosVuelo.Pop();
+            }
+        }
+
+        // Salta al paso indicado (para la barra de tiempo) deshaciendo o rehaciendo los pasos necesarios.
+        public void IrAPaso(int paso)
+        {
+            if (paso < 0)
+                return;
+
+            while (GetPasoActual() > paso)
+                DeshacerPaso();
+
+            while (GetPasoActual() < paso && !HasAllArrived())
+                AvanzarPaso();
+        }
+
+        // Vaciar las pilas de estados. Después ya no se puede deshacer ni rehacer ningún paso
         public void LimpiarHistorial()
         {
             historialEstadosVuelo.Clear();
+            futuroEstadosVuelo.Clear();
+        }
 
+        // Calcula cuántos ciclos hacen falta para que lleguen todos los vuelos (duración total de la simulación).
+        public int GetPasosTotales()
+        {
+            int maximo = 0;
+            for (int i = 0; i < number; i++)
+            {
+                FlightPlan v = vector[i];
+                if (v.GetVelocidad() <= 0 || tiempoCiclo <= 0)
+                    continue;
+                double distancia = v.GetInitialPosition().Distancia(v.GetFinalPosition());
+                int pasos = (int)Math.Ceiling(distancia / (v.GetVelocidad() * tiempoCiclo));
+                if (pasos > maximo)
+                    maximo = pasos;
+            }
+            return maximo;
         }
     }
 }
