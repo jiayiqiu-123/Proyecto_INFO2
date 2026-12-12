@@ -19,6 +19,9 @@ namespace SimuladorDeWindowsForm
        
         int multiplicadorVelocidad = 1; // velocidad de reproducción: 1, 2 o 3
 
+        // Temporizador solo visual: hace girar el barrido del radar cuando el tema radar está activo.
+        readonly Timer timerRadar = new Timer();
+
         public FormSimulacion()
         {
             InitializeComponent();
@@ -33,6 +36,126 @@ namespace SimuladorDeWindowsForm
             // Enlazar el clic por código (evita problemas con el diseñador)
             panelEspacioAereo.MouseClick -= panelEspacioAereo_MouseClick;
             panelEspacioAereo.MouseClick += panelEspacioAereo_MouseClick;
+
+            // Apariencia: icono, tema activo y repintado automático si cambian el tema o los estilos.
+            this.Icon = LogoApp.Icono();
+            timerRadar.Interval = 50;
+            timerRadar.Tick += (s, e) => panelEspacioAereo.Invalidate();
+            Tema.Cambiado += Tema_Cambiado;
+            EstilosTrayectoria.Cambiado += Estilos_Cambiado;
+            this.FormClosed += FormSimulacion_FormClosed;
+            AplicarTema();
+        }
+
+        // Al cerrar la ventana se para el radar y se deja de escuchar a Tema y EstilosTrayectoria
+        // (son estáticos: si no se hiciera, el formulario cerrado seguiría recibiendo avisos).
+        private void FormSimulacion_FormClosed(object sender, FormClosedEventArgs e)
+        {
+            timerRadar.Stop();
+            timerRadar.Dispose();
+            Tema.Cambiado -= Tema_Cambiado;
+            EstilosTrayectoria.Cambiado -= Estilos_Cambiado;
+        }
+
+        // Pinta el formulario con el tema activo; con el tema radar arranca el barrido animado.
+        private void AplicarTema()
+        {
+            Tema.Aplicar(this);
+            panelEspacioAereo.BackColor = Tema.EspacioAereo;
+            btnTema.Text = Tema.EsRadar ? "Tema: Radar" : "Tema: Claro";
+            timerRadar.Enabled = Tema.EsRadar;
+            panelEspacioAereo.Invalidate();
+        }
+
+        private void Tema_Cambiado(object sender, EventArgs e)
+        {
+            AplicarTema();
+        }
+
+        private void Estilos_Cambiado(object sender, EventArgs e)
+        {
+            panelEspacioAereo.Invalidate();
+        }
+
+        // Alterna entre el tema claro y el tema radar.
+        private void btnTema_Click(object sender, EventArgs e)
+        {
+            Tema.Cambiar(Tema.EsRadar ? TipoTema.Claro : TipoTema.Radar);
+        }
+
+        // Abre la ventana de estilos de trayectoria; los cambios se ven al momento en el panel.
+        private void btnEstiloTrayectorias_Click(object sender, EventArgs e)
+        {
+            FormEstiloTrayectoria f = new FormEstiloTrayectoria();
+            f.SetListaVuelos(ListaVuelos);
+            f.ShowDialog();
+        }
+
+        // Dibuja el fondo del espacio aéreo según el tema.
+        // Tema claro: rejilla cada 50 unidades con coordenadas. Tema radar: anillos de distancia,
+        // ejes y un barrido giratorio que deja una estela, como en una pantalla de radar real.
+        // Parámetros: g, superficie de dibujo; escala, margenX, margenY, conversión de coordenadas al panel.
+        private void DibujarFondoEspacioAereo(Graphics g, float escala, float margenX, float margenY)
+        {
+            RectangleF zona = new RectangleF(margenX + 6 * escala, margenY + 6 * escala, 800 * escala, 550 * escala);
+            using (Pen rejilla = new Pen(Tema.Rejilla, 1))
+            using (Brush textoRejilla = new SolidBrush(Tema.TextoSecundario))
+            using (Font fuentePequeña = new Font("Segoe UI", 7f))
+            {
+                if (!Tema.EsRadar)
+                {
+                    for (int u = 0; u <= 800; u += 50)
+                    {
+                        float x = zona.X + u * escala;
+                        g.DrawLine(rejilla, x, zona.Top, x, zona.Bottom);
+                        if (u % 100 == 0 && u > 0 && u < 800)
+                            g.DrawString(u.ToString(), fuentePequeña, textoRejilla, x + 2, zona.Top + 2);
+                    }
+                    for (int u = 0; u <= 550; u += 50)
+                    {
+                        float y = zona.Y + u * escala;
+                        g.DrawLine(rejilla, zona.Left, y, zona.Right, y);
+                        if (u % 100 == 0 && u > 0)
+                            g.DrawString(u.ToString(), fuentePequeña, textoRejilla, zona.Left + 2, y + 2);
+                    }
+                    return;
+                }
+
+                // ---- Tema radar ----
+                PointF centro = new PointF(zona.X + zona.Width / 2, zona.Y + zona.Height / 2);
+                float radioMax = (float)Math.Sqrt(zona.Width * zona.Width + zona.Height * zona.Height) / 2;
+                System.Drawing.Drawing2D.GraphicsState estado = g.Save();
+                g.SetClip(zona);
+
+                // Barrido: un sector brillante seguido de sectores cada vez más transparentes.
+                float angulo = (Environment.TickCount / 1000f * 72f) % 360f;   // una vuelta cada 5 s
+                for (int k = 0; k < 18; k++)
+                {
+                    int alfa = (int)(70 * (1 - k / 18f));
+                    using (Brush sector = new SolidBrush(Color.FromArgb(alfa, Tema.Acento)))
+                    {
+                        g.FillPie(sector, centro.X - radioMax, centro.Y - radioMax, radioMax * 2, radioMax * 2, angulo - (k + 1) * 2.5f, 2.5f);
+                    }
+                }
+
+                // Anillos de distancia cada 100 unidades, con su etiqueta.
+                for (int r = 100; r * escala < radioMax; r += 100)
+                {
+                    float rp = r * escala;
+                    g.DrawEllipse(rejilla, centro.X - rp, centro.Y - rp, rp * 2, rp * 2);
+                    g.DrawString(r.ToString(), fuentePequeña, textoRejilla, centro.X + 3, centro.Y - rp + 2);
+                }
+                g.DrawLine(rejilla, zona.Left, centro.Y, zona.Right, centro.Y);
+                g.DrawLine(rejilla, centro.X, zona.Top, centro.X, zona.Bottom);
+
+                // Línea del barrido.
+                double rad = angulo * Math.PI / 180;
+                using (Pen linea = new Pen(Color.FromArgb(160, Tema.Acento), 1.5f))
+                {
+                    g.DrawLine(linea, centro, new PointF(centro.X + (float)Math.Cos(rad) * radioMax, centro.Y + (float)Math.Sin(rad) * radioMax));
+                }
+                g.Restore(estado);
+            }
         }
 
         // Recibe la lista de vuelos que se va a simular.
@@ -45,11 +168,14 @@ namespace SimuladorDeWindowsForm
         private void PanelDeTrayectoria_Paint(object sender, PaintEventArgs e)
         {
             Graphics graphics = e.Graphics;
+            graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             // La escala es la menor de las dos proporciones (ancho y alto) para que el espacio aéreo 800x550 quepa entero sin deformarse;
             // los márgenes centran el dibujo en el panel.
             float escala = Math.Min((float)panelEspacioAereo.Width / 800, (float)panelEspacioAereo.Height / 550);
             float margenX = (panelEspacioAereo.Width - 800 * escala) / 2;
             float margenY = (panelEspacioAereo.Height - 550 * escala) / 2;
+
+            DibujarFondoEspacioAereo(graphics, escala, margenX, margenY);
 
             for (int i = 0; i < ListaVuelos.GetNumber(); i++)
             {
@@ -70,10 +196,10 @@ namespace SimuladorDeWindowsForm
                     float FinalX = margenX + Convert.ToSingle(vuelo.GetFinalPosition().GetX() + 6) * escala;
                     float FinalY = margenY + Convert.ToSingle(vuelo.GetFinalPosition().GetY() + 6) * escala;
 
-                    // Asignar un color único a cada vuelo
-                    vuelo.SetRandomColor();
-                    Color color = vuelo.GetColor();
-                    using (Pen lapizTrayectoria = new Pen(color, 1))
+                    // La trayectoria se dibuja con el estilo elegido por el usuario (color, grosor y tipo de línea).
+                    EstiloTrayectoria estilo = EstilosTrayectoria.Obtener(vuelo);
+                    Color color = estilo.ColorPara(vuelo);
+                    using (Pen lapizTrayectoria = estilo.CrearLapiz(vuelo))
                     {
                         graphics.DrawLine(lapizTrayectoria, OrigenX, OrigenY, FinalX, FinalY);
                     }
@@ -83,7 +209,7 @@ namespace SimuladorDeWindowsForm
                     float esquinaX = x - ListaVuelos.GetDistanciaSeguridad() * escala;
                     float esquinaY = y - ListaVuelos.GetDistanciaSeguridad() * escala;
 
-                    using (Pen lapizSeguridad = new Pen(Color.OrangeRed, 1))
+                    using (Pen lapizSeguridad = new Pen(Tema.CirculoSeguridad, 1))
                     {
                         lapizSeguridad.DashStyle = System.Drawing.Drawing2D.DashStyle.Dash;
                         graphics.DrawEllipse(lapizSeguridad, esquinaX, esquinaY, diametro, diametro);
@@ -91,7 +217,8 @@ namespace SimuladorDeWindowsForm
 
                     if (enConflicto && colorAviso == Color.Red)
                     {
-                        using (Brush brochaConflicto = new SolidBrush(Color.OrangeRed))
+                        // Relleno semitransparente: se ve la alarma sin tapar lo que hay debajo.
+                        using (Brush brochaConflicto = new SolidBrush(Color.FromArgb(120, Color.OrangeRed)))
                         {
                             graphics.FillEllipse(brochaConflicto, esquinaX, esquinaY, diametro, diametro);
                         }
@@ -107,12 +234,13 @@ namespace SimuladorDeWindowsForm
                     float textoX = x + 8;
                     float textoY = y + 8;
                     SizeF tamañoTexto = graphics.MeasureString(textoVuelo, this.Font);
-                    graphics.DrawString(textoVuelo, this.Font, Brushes.Black, textoX, textoY);
-
-                    Brush brochaAltitud = Brushes.Black;
-                    if (ListaVuelos.HayConflictoVerticalActual(vuelo))
-                        brochaAltitud = Brushes.Yellow;
-                    graphics.DrawString(textoAltitud, this.Font, brochaAltitud, textoX + tamañoTexto.Width, textoY);
+                    Color colorAltitud = ListaVuelos.HayConflictoVerticalActual(vuelo) ? Tema.AvisoVertical : Tema.Texto;
+                    using (Brush brochaTexto = new SolidBrush(Tema.Texto))
+                    using (Brush brochaAltitud = new SolidBrush(colorAltitud))
+                    {
+                        graphics.DrawString(textoVuelo, this.Font, brochaTexto, textoX, textoY);
+                        graphics.DrawString(textoAltitud, this.Font, brochaAltitud, textoX + tamañoTexto.Width, textoY);
+                    }
 
                     SizeF tamañoAltitud = graphics.MeasureString(textoAltitud, this.Font);
                     if (colorAviso != Color.Empty)
