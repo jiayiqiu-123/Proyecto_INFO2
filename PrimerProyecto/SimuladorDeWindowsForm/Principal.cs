@@ -159,5 +159,12 @@ namespace SimuladorDeWindowsForm
                 }
             }
         }
+
+        private void compañíasAéreasToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            // abre la ventana que nos da la opción apra ver, añadir y eliminar las compañías
+            FormCompanias f = new FormCompanias();
+            f.ShowDialog();
+        }
     }
 }

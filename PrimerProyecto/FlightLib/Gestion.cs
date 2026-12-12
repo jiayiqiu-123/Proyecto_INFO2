@@ -22,6 +22,10 @@ namespace FlightLib
             cnx = new SQLiteConnection(dataSource);
             //se abre la conexión
             cnx.Open();
+            // crea la tabla de compañías nueva (si no está existiendo ya)
+            string sqlTablaCompanias = "CREATE TABLE IF NOT EXISTS companias (nombre varchar PRIMARY KEY, telefono varchar, email varchar)";
+            SQLiteCommand comandoTablaCompanias = new SQLiteCommand(sqlTablaCompanias, cnx);
+            comandoTablaCompanias.ExecuteNonQuery();
         }
 
         //cierra la conexión con la base de datos
@@ -121,5 +125,61 @@ namespace FlightLib
             else
                 return -3;
         }
+
+        // devolver la tabla con todas las compañías (nombre, teléfono, email)
+        public DataTable GetCompanias()
+        {
+            // tabla donde se guardará el resultado de lo que consultemos
+            DataTable dt = new DataTable();
+            string sql = "SELECT * FROM companias";
+            SQLiteDataAdapter adp = new SQLiteDataAdapter(sql, cnx);
+            adp.Fill(dt);
+            return dt;
+        }
+
+        // buscar una compañía por su nombre y se devuelve una tabla con el resultado (0 filas si no existe, 1 fila si existe)
+        public DataTable BuscarCompania(string nombre)
+        {
+            DataTable dt = new DataTable();
+            string sql = "SELECT * FROM companias WHERE nombre='" + nombre + "'";
+            SQLiteDataAdapter adp = new SQLiteDataAdapter(sql, cnx);
+            adp.Fill(dt);
+            return dt;
+        }
+
+        // añadimos una compañía nueva (devuelve 0 si la añade, -1 si ya existe una del mismo nombre y -2 si no se puede crear)
+        public int AnadirCompania(string nombre, string telefono, string email)
+        {
+            // para comprobar de base que NO se puede añadir una compañía con alguno de los datos vacíos
+            if (nombre == "" || telefono == "" || email == "")
+                return -2;
+
+            // como el nombre es PRIMARY KEY, si ya existe una compañía con ese nombre no podemos añadir otra con el mismo
+            DataTable consulta = BuscarCompania(nombre);
+            // si la consulta devuelve alguna fila (que la fila no sea 0 por la condición que hemos dado antes)
+            if (consulta.Rows.Count > 0)
+            {
+                return -1;
+            }
+            string sql = "INSERT INTO companias VALUES ('" + nombre + "', '" + telefono + "', '" + email + "')";
+            SQLiteCommand command = new SQLiteCommand(sql, cnx);
+            command.ExecuteNonQuery();
+            return 0;
+        }
+
+        // eliminar una compañía con el nombre dado (devuelve 0 si la borra, -1 si no existía de antemano)
+        public int EliminarCompania(string nombre)
+        {
+            string sql = "DELETE FROM companias WHERE nombre='" + nombre + "'";
+            SQLiteCommand command = new SQLiteCommand(sql, cnx);
+            int filasborradas = command.ExecuteNonQuery();
+            if (filasborradas == 1)
+                return 0;
+            else
+                return -1;
+
+        }
+
     }
+
 }
