@@ -133,6 +133,7 @@ namespace SimuladorDeWindowsForm
             {
                 for (int i = 0; i < ListaVuelos.GetNumber(); i++)
                 {
+                    // La tercera columna es la de la nueva velocidad
                     string texto = Convert.ToString(tablaVuelos.Rows[i].Cells[2].Value);
                     if (texto != "")
                     {

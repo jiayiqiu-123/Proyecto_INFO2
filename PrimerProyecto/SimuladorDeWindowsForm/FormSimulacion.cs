@@ -89,7 +89,7 @@ namespace SimuladorDeWindowsForm
                         graphics.DrawEllipse(lapizSeguridad, esquinaX, esquinaY, diametro, diametro);
                     }
 
-                    if (enConflicto && colorAviso == Color.Red)
+                    if(ListaVuelos.HayConflictoActualMismaAltitud(vuelo))
                     {
                         using (Brush brochaConflicto = new SolidBrush(Color.OrangeRed))
                         {
