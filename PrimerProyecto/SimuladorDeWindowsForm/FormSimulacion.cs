@@ -78,7 +78,7 @@ namespace SimuladorDeWindowsForm
                         graphics.DrawLine(lapizTrayectoria, OrigenX, OrigenY, FinalX, FinalY);
                     }
 
-                    // [NUEVO] El círculo de seguridad está centrado en el avión: su esquina superior izquierda es (x - radio, y - radio) y su diámetro es 2 * radio.
+                    Color colorAviso = ListaVuelos.GetColorAvisoConflicto(vuelo);
                     float diametro = ListaVuelos.GetDistanciaSeguridad() * 2 * escala;
                     float esquinaX = x - ListaVuelos.GetDistanciaSeguridad() * escala;
                     float esquinaY = y - ListaVuelos.GetDistanciaSeguridad() * escala;
@@ -89,7 +89,7 @@ namespace SimuladorDeWindowsForm
                         graphics.DrawEllipse(lapizSeguridad, esquinaX, esquinaY, diametro, diametro);
                     }
 
-                    if (enConflicto)
+                    if (enConflicto && colorAviso == Color.Red)
                     {
                         using (Brush brochaConflicto = new SolidBrush(Color.OrangeRed))
                         {
@@ -100,6 +100,30 @@ namespace SimuladorDeWindowsForm
                     using (Brush brochaPunto = new SolidBrush(color))
                     {
                         graphics.FillEllipse(brochaPunto, x - radioPunto, y - radioPunto, radioPunto * 2, radioPunto * 2);
+                    }
+
+                    string textoVuelo = vuelo.GetId() + " | " + vuelo.GetVelocidad().ToString("F0") + " | ";
+                    string textoAltitud = "FL" + (vuelo.GetAltitud() / 100).ToString("D3");
+                    float textoX = x + 8;
+                    float textoY = y + 8;
+                    SizeF tamañoTexto = graphics.MeasureString(textoVuelo, this.Font);
+                    graphics.DrawString(textoVuelo, this.Font, Brushes.Black, textoX, textoY);
+
+                    Brush brochaAltitud = Brushes.Black;
+                    if (ListaVuelos.HayConflictoVerticalActual(vuelo))
+                        brochaAltitud = Brushes.Yellow;
+                    graphics.DrawString(textoAltitud, this.Font, brochaAltitud, textoX + tamañoTexto.Width, textoY);
+
+                    SizeF tamañoAltitud = graphics.MeasureString(textoAltitud, this.Font);
+                    if (colorAviso != Color.Empty)
+                    {
+                        using (Brush brochaAviso = new SolidBrush(colorAviso))
+                        {
+                            float diametroAviso = 9;
+                            float circuloX = textoX + tamañoTexto.Width + tamañoAltitud.Width + 4;
+                            float circuloY = textoY + (tamañoTexto.Height - diametroAviso) / 2 - 2;
+                            graphics.FillEllipse(brochaAviso, circuloX, circuloY, diametroAviso, diametroAviso);
+                        }
                     }
                 }
             }
@@ -119,6 +143,7 @@ namespace SimuladorDeWindowsForm
             {
                 ListaVuelos.GetFlightPlan(i).Restart();
                 ListaVuelos.GetFlightPlan(i).RestaurarVelocidadesOriginales();
+                ListaVuelos.GetFlightPlan(i).RestaurarAltitudOriginal();
             }
 
             ListaVuelos.LimpiarHistorial();
@@ -134,6 +159,7 @@ namespace SimuladorDeWindowsForm
                 f.SetListaConflictos(hayConflicto);
                 f.ShowDialog();
                 ActualizarTimeline();
+                panelEspacioAereo.Invalidate();
             }
 
 
@@ -265,6 +291,7 @@ namespace SimuladorDeWindowsForm
             {
                 ListaVuelos.GetFlightPlan(i).Restart();
                 ListaVuelos.GetFlightPlan(i).RestaurarVelocidadesOriginales();
+                ListaVuelos.GetFlightPlan(i).RestaurarAltitudOriginal();
             }
             ListaVuelos.LimpiarHistorial();
             ActualizarTimeline();
@@ -278,6 +305,7 @@ namespace SimuladorDeWindowsForm
                 f.SetListaConflictos(hayConflicto);
                 f.ShowDialog();
                 ActualizarTimeline();
+                panelEspacioAereo.Invalidate();
             }
 
         }
@@ -403,6 +431,44 @@ namespace SimuladorDeWindowsForm
             enConflicto = ListaVuelos.HayConflictoTiempoReal();
             buttonDeshacer.Enabled = ListaVuelos.PuedeDeshacer();
             panelEspacioAereo.Invalidate();
+        }
+
+        // Abre el formulario en modo altitud y aplica los cambios aceptados.
+        private void btnCambiarAltitud_Click(object sender, EventArgs e)
+        {
+            if (timerSimulacion.Enabled)
+            {
+                timerSimulacion.Stop();
+                btnSimulacionAutomatica.Text = "Iniciar simulación automática";
+                ActualizarBotonMover();
+            }
+
+            FormCambiarVelocidad formulario = new FormCambiarVelocidad();
+            formulario.SetListaVuelos(ListaVuelos);
+            formulario.SetModoAltitud(true);
+            formulario.ShowDialog();
+
+            if (formulario.GetCambiosAceptados())
+            {
+                for (int i = 0; i < ListaVuelos.GetNumber(); i++)
+                    ListaVuelos.GetFlightPlan(i).Restart();
+
+                ListaVuelos.LimpiarHistorial();
+                ActualizarTimeline();
+                ActualizarBotonMover();
+                buttonDeshacer.Enabled = false;
+
+                FlightPlanList hayConflicto = ListaVuelos.EncontrarConflicto();
+                if (hayConflicto != null)
+                {
+                    FormConflicto formularioConflicto = new FormConflicto();
+                    formularioConflicto.SetListaConflictos(hayConflicto);
+                    formularioConflicto.ShowDialog();
+                    ActualizarTimeline();
+                }
+
+                panelEspacioAereo.Invalidate();
+            }
         }
     }
 }

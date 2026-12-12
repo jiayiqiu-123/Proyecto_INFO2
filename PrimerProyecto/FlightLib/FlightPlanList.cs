@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Globalization;
 using System.IO;
+using System.Drawing;
 
 namespace FlightLib
 {
@@ -96,6 +97,8 @@ namespace FlightLib
         public FlightPlanList EncontrarConflicto()
         {
             FlightPlanList vuelosEnConflicto = new FlightPlanList();
+            vuelosEnConflicto.SetDistanciaSeguridad(distanciaSeguridad);
+            vuelosEnConflicto.SetTiempoCiclo(tiempoCiclo);
 
             // Cada pareja se compara una sola vez (j empieza en i + 1)
             for (int i = 0; i < number; i++)
@@ -105,65 +108,7 @@ namespace FlightLib
                     FlightPlan vuelo1 = vector[i];
                     FlightPlan vuelo2 = vector[j];
 
-                    // Posiciones iniciales y finales
-                    double xI1 = vuelo1.GetInitialPosition().GetX();
-                    double yI1 = vuelo1.GetInitialPosition().GetY();
-                    double xF1 = vuelo1.GetFinalPosition().GetX();
-                    double yF1 = vuelo1.GetFinalPosition().GetY();
-
-                    double xI2 = vuelo2.GetInitialPosition().GetX();
-                    double yI2 = vuelo2.GetInitialPosition().GetY();
-                    double xF2 = vuelo2.GetFinalPosition().GetX();
-                    double yF2 = vuelo2.GetFinalPosition().GetY();
-
-                    // Desplazamientos y longitudes
-                    double deltaX1 = xF1 - xI1;
-                    double deltaY1 = yF1 - yI1;
-                    double longitud1 = Math.Sqrt(deltaX1 * deltaX1 + deltaY1 * deltaY1);
-
-                    double deltaX2 = xF2 - xI2;
-                    double deltaY2 = yF2 - yI2;
-                    double longitud2 = Math.Sqrt(deltaX2 * deltaX2 + deltaY2 * deltaY2);
-
-                    double velocidad1 = vuelo1.GetVelocidad();
-                    double velocidad2 = vuelo2.GetVelocidad();
-
-                    if (longitud1 == 0 || longitud2 == 0 || velocidad1 <= 0 || velocidad2 <= 0)
-                        continue;
-
-                    // Componentes de la velocidad
-                    double velocidadX1 = deltaX1 / longitud1 * velocidad1;
-                    double velocidadY1 = deltaY1 / longitud1 * velocidad1;
-                    double velocidadX2 = deltaX2 / longitud2 * velocidad2;
-                    double velocidadY2 = deltaY2 / longitud2 * velocidad2;
-
-                    // Diferencia inicial de posiciones y de velocidades
-                    double deltaXi = xI1 - xI2;
-                    double deltaYi = yI1 - yI2;
-                    double deltaVx = velocidadX1 - velocidadX2;
-                    double deltaVy = velocidadY1 - velocidadY2;
-
-                    // Instante de distancia mínima: t = -(deltaXi*deltaVx + deltaYi*deltaVy) / (deltaVx² + deltaVy²)
-                    double arriba = deltaXi * deltaVx + deltaYi * deltaVy;
-                    double abajo = deltaVx * deltaVx + deltaVy * deltaVy;
-
-                    double tDistMin;
-                    if (abajo == 0)
-                        tDistMin = 0;
-                    else
-                        tDistMin = -arriba / abajo;
-
-                    double tMax = Math.Min(longitud1 / velocidad1, longitud2 / velocidad2);
-                    if (tDistMin < 0) tDistMin = 0;
-                    if (tDistMin > tMax) tDistMin = tMax;
-
-                    // Posiciones en ese instante
-                    double distX = (xI1 + velocidadX1 * tDistMin) - (xI2 + velocidadX2 * tDistMin);
-                    double distY = (yI1 + velocidadY1 * tDistMin) - (yI2 + velocidadY2 * tDistMin);
-                    double distMin = Math.Sqrt(distX * distX + distY * distY);
-
-                    // Hay conflicto si los círculos se tocan: la distancia entre centros es como mucho 2 veces el radio de seguridad
-                    if (distMin <= distanciaSeguridad * 2)
+                    if (HayConflictoPrevisto(vuelo1, vuelo2))
                     {
                         if (!EstaEnLista(vuelosEnConflicto, vuelo1))
                             vuelosEnConflicto.AddFlightPlan(vuelo1);
@@ -177,6 +122,93 @@ namespace FlightLib
                 return null;
             else
                 return vuelosEnConflicto;
+        }
+
+        // Recibe un avión y devuelve true si ya está dentro de la distancia de seguridad de otro a distinta altitud.
+        public bool HayConflictoVerticalActual(FlightPlan vuelo)
+        {
+            for (int i = 0; i < number; i++)
+            {
+                FlightPlan otroVuelo = vector[i];
+                if (otroVuelo == vuelo)
+                    continue;
+
+                if (vuelo.GetAltitud() != otroVuelo.GetAltitud() && vuelo.Distance(otroVuelo) <= distanciaSeguridad * 2)
+                    return true;
+            }
+
+            return false;
+        }
+
+        // Recibe un vuelo y devuelve rojo si comparte altitud, amarillo si el conflicto es a otra altitud o vacío si no hay conflicto.
+        public Color GetColorAvisoConflicto(FlightPlan vuelo)
+        {
+            bool conflictoOtraAltitud = false;
+
+            for (int i = 0; i < number; i++)
+            {
+                FlightPlan otroVuelo = vector[i];
+                if (otroVuelo == vuelo)
+                    continue;
+
+                if (HayConflictoPrevisto(vuelo, otroVuelo))
+                {
+                    if (vuelo.GetAltitud() == otroVuelo.GetAltitud())
+                        return Color.Red;
+                    conflictoOtraAltitud = true;
+                }
+            }
+
+            if (conflictoOtraAltitud)
+                return Color.Yellow;
+            return Color.Empty;
+        }
+
+        private bool HayConflictoPrevisto(FlightPlan vuelo1, FlightPlan vuelo2)
+        {
+            double xI1 = vuelo1.GetInitialPosition().GetX();
+            double yI1 = vuelo1.GetInitialPosition().GetY();
+            double deltaX1 = vuelo1.GetFinalPosition().GetX() - xI1;
+            double deltaY1 = vuelo1.GetFinalPosition().GetY() - yI1;
+            double longitud1 = Math.Sqrt(deltaX1 * deltaX1 + deltaY1 * deltaY1);
+
+            double xI2 = vuelo2.GetInitialPosition().GetX();
+            double yI2 = vuelo2.GetInitialPosition().GetY();
+            double deltaX2 = vuelo2.GetFinalPosition().GetX() - xI2;
+            double deltaY2 = vuelo2.GetFinalPosition().GetY() - yI2;
+            double longitud2 = Math.Sqrt(deltaX2 * deltaX2 + deltaY2 * deltaY2);
+            double velocidad1 = vuelo1.GetVelocidad();
+            double velocidad2 = vuelo2.GetVelocidad();
+
+            if (longitud1 == 0 || longitud2 == 0 || velocidad1 <= 0 || velocidad2 <= 0)
+                return false;
+
+            double velocidadX1 = deltaX1 / longitud1 * velocidad1;
+            double velocidadY1 = deltaY1 / longitud1 * velocidad1;
+            double velocidadX2 = deltaX2 / longitud2 * velocidad2;
+            double velocidadY2 = deltaY2 / longitud2 * velocidad2;
+            double deltaXi = xI1 - xI2;
+            double deltaYi = yI1 - yI2;
+            double deltaVx = velocidadX1 - velocidadX2;
+            double deltaVy = velocidadY1 - velocidadY2;
+            double arriba = deltaXi * deltaVx + deltaYi * deltaVy;
+            double abajo = deltaVx * deltaVx + deltaVy * deltaVy;
+            double tDistMin;
+            if (abajo == 0)
+                tDistMin = 0;
+            else
+                tDistMin = -arriba / abajo;
+            double tMax = Math.Min(longitud1 / velocidad1, longitud2 / velocidad2);
+
+            if (tDistMin < 0)
+                tDistMin = 0;
+            if (tDistMin > tMax)
+                tDistMin = tMax;
+
+            double distX = (xI1 + velocidadX1 * tDistMin) - (xI2 + velocidadX2 * tDistMin);
+            double distY = (yI1 + velocidadY1 * tDistMin) - (yI2 + velocidadY2 * tDistMin);
+            double distanciaMinima = Math.Sqrt(distX * distX + distY * distY);
+            return distanciaMinima <= distanciaSeguridad * 2;
         }
 
         // Método auxiliar: comprueba si un vuelo(parametro2) ya está en la lista(parametro1)
@@ -211,21 +243,71 @@ namespace FlightLib
             }
             return false;
         }
-        // Intenta evitar los conflictos duplicando la velocidad de algunos vuelos.
+        // Conserva las altitudes actuales cuando es posible; cambia solo las que causan un conflicto.
         public void ResolverConflictos()
         {
-            // Estrategia simple: se duplica la velocidad original de uno de cada dos vuelos de la lista de conflictos.
-            if (vector != null)
+            for (int i = 0; i < number; i++)
             {
-                // i = i + 2: solo se modifica un vuelo de cada dos
-                // Se usa la velocidad ORIGINAL (no la actual), así que sustituye cualquier cambio de velocidad hecho antes
-                for (int i = 0; i < number; i = i + 2)
+                FlightPlan vuelo = vector[i];
+                bool conflictoMismaAltitud = false;
+
+                // El primer avión del par conserva su altitud; solo se reasignan aviones con un conflicto anterior.
+                for (int j = 0; j < i; j++)
                 {
-                    FlightPlan vuelo = vector[i];
-                    double velocidadOriginal = vuelo.GetVelocidadOriginal();
-                    double nuevaVelocidad = velocidadOriginal * 2; // Duplicar la velocidad
-                    vuelo.SetVelocidad(nuevaVelocidad);
+                    FlightPlan otroVuelo = vector[j];
+                    if (HayConflictoPrevisto(vuelo, otroVuelo) && vuelo.GetAltitud() == otroVuelo.GetAltitud())
+                    {
+                        conflictoMismaAltitud = true;
+                        break;
+                    }
                 }
+
+                if (!conflictoMismaAltitud)
+                    continue;
+
+                for (int altitud = 23000; altitud <= 39000; altitud += 1000)
+                {
+                    bool nivelOcupado = false;
+                    for (int j = 0; j < number; j++)
+                    {
+                        if (i == j)
+                            continue;
+
+                        FlightPlan otroVuelo = vector[j];
+                        if (HayConflictoPrevisto(vuelo, otroVuelo) && otroVuelo.GetAltitud() == altitud)
+                        {
+                            nivelOcupado = true;
+                            break;
+                        }
+                    }
+
+                    if (!nivelOcupado)
+                    {
+                        vuelo.SetAltitud(altitud);
+                        break;
+                    }
+                }
+            }
+
+            bool[] duplicarVelocidad = new bool[number];
+            for (int i = 0; i < number; i++)
+            {
+                for (int j = i + 1; j < number; j++)
+                {
+                    FlightPlan vuelo1 = vector[i];
+                    FlightPlan vuelo2 = vector[j];
+                    if (HayConflictoPrevisto(vuelo1, vuelo2) && vuelo1.GetAltitud() == vuelo2.GetAltitud())
+                    {
+                        duplicarVelocidad[i] = true;
+                        duplicarVelocidad[j] = true;
+                    }
+                }
+            }
+
+            for (int i = 0; i < number; i++)
+            {
+                if (duplicarVelocidad[i])
+                    vector[i].SetVelocidad(vector[i].GetVelocidad() * 2);
             }
         }
 
@@ -234,8 +316,8 @@ namespace FlightLib
         // ESTRUCTURA DEL FICHERO:
         //   - DISTANCIA distanciaSeguridad
         //   - CICLO tiempoCiclo
-        //   - linea de vuelo: id company posicionX posicionY destinoX destinoY velocidad
-        // Se guarda la posición ACTUAL, así al cargarlo la simulación sigue desde donde se quedó
+        //   - linea de vuelo: id company posicionX posicionY destinoX destinoY velocidad altitud
+        // Se guarda la posición ACTUAL y la altitud actual para continuar la simulación al cargarla.
         public void GuardarEnArchivo(string ruta)
         {
             StreamWriter w = new StreamWriter(ruta);
@@ -255,7 +337,8 @@ namespace FlightLib
                     posicionActual.GetY().ToString(CultureInfo.InvariantCulture) + " " +
                     posicionFinal.GetX().ToString(CultureInfo.InvariantCulture) + " " +
                     posicionFinal.GetY().ToString(CultureInfo.InvariantCulture) + " " +
-                    vuelo.GetVelocidad().ToString(CultureInfo.InvariantCulture);
+                    vuelo.GetVelocidad().ToString(CultureInfo.InvariantCulture) + " " +
+                    vuelo.GetAltitud().ToString(CultureInfo.InvariantCulture);
 
                 w.WriteLine(linea);
             }
@@ -270,7 +353,8 @@ namespace FlightLib
         // ESTRUCTURA DEL FICHERO:
         //   - DISTANCIA distanciaSeguridad (opcional, solo en simulaciones guardadas)
         //   - CICLO tiempoCiclo (opcional, solo en simulaciones guardadas)
-        //   - linea de vuelo: id, company, posicionX, posicionY, destinoX, destinoY, velocidad
+        //   - linea de vuelo: id, company, posicionX, posicionY, destinoX, destinoY, velocidad [altitud opcional]
+        // Los archivos antiguos sin altitud se cargan con FL320.
         public FlightPlanList CargaDeFichero(string ruta)
         {
             FlightPlanList listaFichero = new FlightPlanList();
@@ -307,7 +391,7 @@ namespace FlightLib
 
                     else
                     {
-                        if (trozos.Length != 7)
+                        if (trozos.Length != 7 && trozos.Length != 8)
                         {
                             r.Close();
                             return null;
@@ -322,7 +406,19 @@ namespace FlightLib
                         double velocidad = Convert.ToDouble(trozos[6], CultureInfo.InvariantCulture);
 
                         FlightPlan vuelo = new FlightPlan(id, company, posicionX, posicionY, destinoX, destinoY, velocidad);
-                        int resultado = listaFichero.AddFlightPlan(vuelo);
+                        if (trozos.Length == 8)
+                        {
+                            int altitud = Convert.ToInt32(trozos[7], CultureInfo.InvariantCulture);
+                            if (altitud < 23000 || altitud > 39000 || (altitud - 23000) % 1000 != 0)
+                            {
+                                r.Close();
+                                return null;
+                            }
+                                vuelo.SetAltitud(altitud);
+                                vuelo.SetAltitudOriginal(altitud);
+                            }
+
+                            int resultado = listaFichero.AddFlightPlan(vuelo);
 
                         // -1 significa que la lista está llena
                         if (resultado == -1)

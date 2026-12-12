@@ -37,6 +37,7 @@ namespace SimuladorDeWindowsForm
                 "Identificador: " + vuelo.GetId() + "\n" +
                 "Compañía: " + vuelo.GetCompany() + "\n" +
                 "Velocidad: " + vuelo.GetVelocidad().ToString("F2") + "\n" +
+                "Altitud: FL" + (vuelo.GetAltitud() / 100).ToString("D3") + "\n" +
                 "Posición actual: (" + posicionActual.GetX().ToString("F2") + ", " + posicionActual.GetY().ToString("F2") + ")\n" +
                 "Destino: (" + posicionDestino.GetX().ToString("F2") + ", " + posicionDestino.GetY().ToString("F2") + ")";
         }

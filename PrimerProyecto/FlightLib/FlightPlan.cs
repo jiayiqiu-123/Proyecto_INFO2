@@ -18,6 +18,8 @@ namespace FlightLib
         Position finalPosition;
         double velocidad;
         double velocidadoriginal;
+        int altitud = 32000;
+        int altitudOriginal = 32000;
         Color color;
         static readonly Random generadorAleatorio = new Random();
 
@@ -57,11 +59,14 @@ namespace FlightLib
         public double GetVelocidad()
         { return velocidad; }
 
+        public int GetAltitud()
+        { return altitud; }
+
         public Color GetColor()
         { return color; }
 
 
-        // SETTERS 
+        // SETTERS
 
         public void SetId(string id)
         { this.id = id; }
@@ -77,6 +82,24 @@ namespace FlightLib
 
         public void SetVelocidad(double velocidad)
         { this.velocidad = velocidad; }
+
+        // Cambia la altitud actual del vuelo.
+        public void SetAltitud(int altitud)
+        {
+            this.altitud = altitud;
+        }
+
+        // Guarda la altitud configurada para restaurarla al reiniciar.
+        public void SetAltitudOriginal(int altitud)
+        {
+            this.altitudOriginal = altitud;
+        }
+
+        // Restaura la altitud configurada originalmente para el vuelo.
+        public void RestaurarAltitudOriginal()
+        {
+            this.altitud = altitudOriginal;
+        }
 
         public void SetRandomColor()
         {
@@ -176,6 +199,8 @@ namespace FlightLib
                 this.velocidadoriginal
             );
             copia.SetVelocidad(this.velocidad);
+            copia.SetAltitud(this.altitud);
+            copia.SetAltitudOriginal(this.altitudOriginal);
             copia.SetCurrentPosition(this.currentPosition.Clonar());
             copia.color = this.color;
             return copia;

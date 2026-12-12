@@ -30,6 +30,7 @@ namespace SimuladorDeWindowsForm
             dgvVuelos.Columns.Add("Id", "Identificador");
             dgvVuelos.Columns.Add("Company", "Compañía");
             dgvVuelos.Columns.Add("Velocidad", "Velocidad (km/h)");
+            dgvVuelos.Columns.Add("Altitud", "Altitud (FL)");
             dgvVuelos.Columns.Add("PosX", "Posición X");
             dgvVuelos.Columns.Add("PosY", "Posición Y");
 
@@ -52,6 +53,7 @@ namespace SimuladorDeWindowsForm
                     vuelo.GetId(),
                     vuelo.GetCompany(),
                     vuelo.GetVelocidad().ToString("F2"),
+                    "FL" + (vuelo.GetAltitud() / 100).ToString("D3"),
                     vuelo.GetCurrentPosition().GetX().ToString("F2"),
                     vuelo.GetCurrentPosition().GetY().ToString("F2"));
 
