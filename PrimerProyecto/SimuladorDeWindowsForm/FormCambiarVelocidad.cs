@@ -139,7 +139,10 @@ namespace SimuladorDeWindowsForm
                     {
                         int valor = Convert.ToInt32(texto);
                         if (valor > 0)
+                        {
+                            ListaVuelos.AnadirCambioVelocidad(ListaVuelos.GetFlightPlan(i), valor);
                             ListaVuelos.GetFlightPlan(i).SetVelocidad(valor);
+                        }
                         else
                         {
                             MessageBox.Show("El número tiene que ser mayor que 0.");

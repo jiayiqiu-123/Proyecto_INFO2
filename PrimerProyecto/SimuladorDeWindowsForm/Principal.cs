@@ -19,21 +19,32 @@ namespace SimuladorDeWindowsForm
         FlightPlan vueloprueba2;
         float distanciaSeguridad;
         double tiempoCiclo;
-
+        string usuarioActual = "";
 
         public Principal()
         {
             InitializeComponent();
         }
 
-        private void Principal_Load(object sender, EventArgs e)
+        // para que al hacer el login muestre el usuario encontrado (además de cerrar la sesión --> se cierra el programa)
+        private void IniciarSesion()
         {
-            //se crea el formulario de usuario y se muestra hasta que se cierre
             FormUser f = new FormUser();
             f.ShowDialog();
-            if (f.GetUsuario() == "")
+            usuarioActual = f.GetUsuario();
+            if (usuarioActual == "")
+            {
                 this.Close();
+            }
+            else
+            {
+                lblUsuario.Text = "Usuario: " + usuarioActual;
+            }
+        }
 
+        private void Principal_Load(object sender, EventArgs e)
+        {
+            IniciarSesion();
         }
 
         private void menuPlanesDeVuelo_Click(object sender, EventArgs e)
@@ -165,6 +176,26 @@ namespace SimuladorDeWindowsForm
             // abre la ventana que nos da la opción apra ver, añadir y eliminar las compañías
             FormCompanias f = new FormCompanias();
             f.ShowDialog();
+        }
+
+        private void cerrarSesiónCambiarToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            // pregunta antes, porque se perderán los vuelos que no se hayan guardado
+            DialogResult respuesta = MessageBox.Show("¿Seguro que quieres cerrar sesión? Se perderán los vuelos que no hayas guardado.", "Cerrar sesión", MessageBoxButtons.YesNo);
+            if (respuesta == DialogResult.Yes)
+            {
+                // se borran los datos del usuario anterior
+                ListaVuelos = new FlightPlanList();
+                distanciaSeguridad = 0;
+                tiempoCiclo = 0;
+
+                this.Hide();
+                IniciarSesion();
+                if (usuarioActual != "")
+                {
+                    this.Show();
+                }
+            }
         }
     }
 }

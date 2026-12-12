@@ -16,6 +16,22 @@ namespace FlightLib
         float distanciaSeguridad = 0;
         double tiempoCiclo;
 
+        // lista con todos los cambios de velocidad que se han hecho
+        List<CambioVelocidad> cambiosVelocidad = new List<CambioVelocidad>();
+
+        // apunta en la lista un cambio de velocidad
+        public void AnadirCambioVelocidad(FlightPlan vuelo, double velocidadNueva)
+        {
+            CambioVelocidad cambio = new CambioVelocidad(vuelo.GetId(), vuelo.GetCompany(), vuelo.GetVelocidad(), velocidadNueva);
+            cambiosVelocidad.Add(cambio);
+        }
+
+        // return de la lista
+        public List<CambioVelocidad> GetCambiosVelocidad()
+        {
+            return cambiosVelocidad;
+        }
+
         // GETTERS
         public int GetNumber()
         {
@@ -336,7 +352,10 @@ namespace FlightLib
             for (int i = 0; i < number; i++)
             {
                 if (duplicarVelocidad[i])
+                {
+                    AnadirCambioVelocidad(vector[i], vector[i].GetVelocidad() * 2);
                     vector[i].SetVelocidad(vector[i].GetVelocidad() * 2);
+                }
             }
         }
 

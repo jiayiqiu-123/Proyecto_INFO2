@@ -39,6 +39,9 @@
             this.intrucciones = new System.Windows.Forms.Label();
             this.título_intrucciones = new System.Windows.Forms.Label();
             this.compañíasAéreasToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.lblUsuario = new System.Windows.Forms.Label();
+            this.cuentaToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.cerrarSesiónCambiarToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.menuStrip1.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -47,7 +50,8 @@
             this.menuStrip1.GripMargin = new System.Windows.Forms.Padding(2, 2, 0, 2);
             this.menuStrip1.ImageScalingSize = new System.Drawing.Size(24, 24);
             this.menuStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.opcionesToolStripMenuItem});
+            this.opcionesToolStripMenuItem,
+            this.cuentaToolStripMenuItem});
             this.menuStrip1.Location = new System.Drawing.Point(0, 0);
             this.menuStrip1.Name = "menuStrip1";
             this.menuStrip1.Size = new System.Drawing.Size(1200, 33);
@@ -135,11 +139,36 @@
             this.compañíasAéreasToolStripMenuItem.Text = "Compañías aéreas";
             this.compañíasAéreasToolStripMenuItem.Click += new System.EventHandler(this.compañíasAéreasToolStripMenuItem_Click);
             // 
+            // lblUsuario
+            // 
+            this.lblUsuario.AutoSize = true;
+            this.lblUsuario.Location = new System.Drawing.Point(1007, 9);
+            this.lblUsuario.Name = "lblUsuario";
+            this.lblUsuario.Size = new System.Drawing.Size(68, 20);
+            this.lblUsuario.TabIndex = 4;
+            this.lblUsuario.Text = "Usuario:";
+            // 
+            // cuentaToolStripMenuItem
+            // 
+            this.cuentaToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.cerrarSesiónCambiarToolStripMenuItem});
+            this.cuentaToolStripMenuItem.Name = "cuentaToolStripMenuItem";
+            this.cuentaToolStripMenuItem.Size = new System.Drawing.Size(83, 29);
+            this.cuentaToolStripMenuItem.Text = "Cuenta";
+            // 
+            // cerrarSesiónCambiarToolStripMenuItem
+            // 
+            this.cerrarSesiónCambiarToolStripMenuItem.Name = "cerrarSesiónCambiarToolStripMenuItem";
+            this.cerrarSesiónCambiarToolStripMenuItem.Size = new System.Drawing.Size(354, 34);
+            this.cerrarSesiónCambiarToolStripMenuItem.Text = "Cerrar sesión / Cambiar sesión";
+            this.cerrarSesiónCambiarToolStripMenuItem.Click += new System.EventHandler(this.cerrarSesiónCambiarToolStripMenuItem_Click);
+            // 
             // Principal
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1200, 692);
+            this.Controls.Add(this.lblUsuario);
             this.Controls.Add(this.título_intrucciones);
             this.Controls.Add(this.intrucciones);
             this.Controls.Add(this.btnPruebas);
@@ -168,5 +197,8 @@
         private System.Windows.Forms.Label intrucciones;
         private System.Windows.Forms.Label título_intrucciones;
         private System.Windows.Forms.ToolStripMenuItem compañíasAéreasToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem cuentaToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem cerrarSesiónCambiarToolStripMenuItem;
+        private System.Windows.Forms.Label lblUsuario;
     }
 }
