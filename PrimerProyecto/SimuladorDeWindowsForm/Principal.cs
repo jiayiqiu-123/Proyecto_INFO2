@@ -19,32 +19,181 @@ namespace SimuladorDeWindowsForm
         FlightPlan vueloprueba2;
         float distanciaSeguridad;
         double tiempoCiclo;
-        string usuarioActual = "";
+
+        string usuarioActual = "";   // usuario con la sesión abierta ("" si no hay ninguno)
+
 
         public Principal()
         {
             InitializeComponent();
+            this.Icon = LogoApp.Icono();
+            AjustarTamañoInicial();
+            panelLogin.SesionIniciada += PanelLogin_SesionIniciada;
+            Tema.Cambiado += Tema_Cambiado;
+            AplicarTema();
         }
 
-        // para que al hacer el login muestre el usuario encontrado (además de cerrar la sesión --> se cierra el programa)
-        private void IniciarSesion()
-        {
-            FormUser f = new FormUser();
-            f.ShowDialog();
-            usuarioActual = f.GetUsuario();
-            if (usuarioActual == "")
-            {
-                this.Close();
-            }
-            else
-            {
-                lblUsuario.Text = "Usuario: " + usuarioActual;
-            }
-        }
-
+        // Al arrancar se muestra la tarjeta de inicio de sesión integrada en la pantalla principal.
         private void Principal_Load(object sender, EventArgs e)
         {
-            IniciarSesion();
+            MostrarLogin("");
+        }
+
+        // Al cerrar la ventana se deja de escuchar el cambio de tema.
+        private void Principal_FormClosed(object sender, FormClosedEventArgs e)
+        {
+            Tema.Cambiado -= Tema_Cambiado;
+        }
+
+        // ---------------------- Sesión de usuario ----------------------
+
+        // Muestra la tarjeta de inicio de sesión y bloquea las opciones que requieren una sesión abierta.
+        // Parámetro: aviso, mensaje informativo para la tarjeta (por ejemplo, "Sesión cerrada").
+        private void MostrarLogin(string aviso)
+        {
+            panelInicio.Visible = false;
+            panelLogin.Visible = true;
+            opcionesToolStripMenuItem.Enabled = false;
+            cuentaToolStripMenuItem.Visible = false;
+            ColocarTarjetas();
+            panelLogin.Reiniciar(aviso);
+        }
+
+        // Se ejecuta cuando la tarjeta de login confirma un usuario y contraseña correctos.
+        // Parámetro: usuario, el nombre del usuario que ha entrado.
+        private void PanelLogin_SesionIniciada(string usuario)
+        {
+            usuarioActual = usuario;
+            panelLogin.Visible = false;
+            título_intrucciones.Text = "Hola, " + usuario + ". Así se usa Skylane:";
+            panelInicio.Visible = true;
+            opcionesToolStripMenuItem.Enabled = true;
+            cuentaToolStripMenuItem.Text = "Cuenta: " + usuario;
+            cuentaToolStripMenuItem.Visible = true;
+            ColocarTarjetas();
+        }
+
+        // Cierra la sesión actual sin reiniciar la aplicación. Se descartan los vuelos y parámetros
+        // cargados, para que el siguiente usuario empiece desde cero.
+        // Parámetros: aviso, mensaje que verá el siguiente usuario en la tarjeta de login.
+        // Devuelve true si se ha cerrado la sesión y false si el usuario ha cancelado.
+        private bool CerrarSesion(string aviso)
+        {
+            DialogResult respuesta = MessageBox.Show(
+                "Se cerrará la sesión de " + usuarioActual + ".\nLos vuelos que no hayas guardado en un fichero se perderán.\n\n¿Quieres continuar?",
+                "Skylane", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (respuesta != DialogResult.Yes)
+                return false;
+
+            ListaVuelos = new FlightPlanList();
+            distanciaSeguridad = 0;
+            tiempoCiclo = 0;
+            usuarioActual = "";
+            MostrarLogin(aviso);
+            return true;
+        }
+
+        // Menú Cuenta → Cerrar sesión.
+        private void cerrarSesion_Click(object sender, EventArgs e)
+        {
+            CerrarSesion("Has cerrado la sesión correctamente.");
+        }
+
+        // Menú Cuenta → Cambiar de cuenta.
+        private void cambiarCuenta_Click(object sender, EventArgs e)
+        {
+            CerrarSesion("Inicia sesión con la otra cuenta.");
+        }
+
+        // ---------------------- Apariencia ----------------------
+
+        // Pinta la pantalla principal con el tema activo y marca en el menú el tema elegido.
+        private void AplicarTema()
+        {
+            Tema.Aplicar(menuStrip1);
+            panelLogin.AplicarTema();
+            panelInicio.BackColor = Tema.Superficie;
+            foreach (Control hijo in panelInicio.Controls)
+                Tema.Aplicar(hijo);
+            intrucciones.ForeColor = Tema.TextoSecundario;
+            temaClaroToolStripMenuItem.Checked = !Tema.EsRadar;
+            temaRadarToolStripMenuItem.Checked = Tema.EsRadar;
+            fondoAnimado.Invalidate();
+        }
+
+        // Cuando cambia el tema (desde aquí o desde la simulación) se repinta la pantalla.
+        private void Tema_Cambiado(object sender, EventArgs e)
+        {
+            AplicarTema();
+        }
+
+        private void temaClaro_Click(object sender, EventArgs e)
+        {
+            Tema.Cambiar(TipoTema.Claro);
+        }
+
+        private void temaRadar_Click(object sender, EventArgs e)
+        {
+            Tema.Cambiar(TipoTema.Radar);
+        }
+
+        // Abre la ventana para personalizar el estilo de las trayectorias.
+        private void estiloTrayectorias_Click(object sender, EventArgs e)
+        {
+            FormEstiloTrayectoria f = new FormEstiloTrayectoria();
+            f.SetListaVuelos(ListaVuelos);
+            f.ShowDialog();
+        }
+
+        // Al cambiar el tamaño de la ventana se vuelven a centrar las tarjetas.
+        private void Principal_Resize(object sender, EventArgs e)
+        {
+            ColocarTarjetas();
+        }
+
+        // Factor de escala de la pantalla (1 = 100 %).
+        private float EscalaPantalla()
+        {
+            using (Graphics g = Graphics.FromHwnd(IntPtr.Zero))   // pantalla completa: no obliga a crear la ventana antes de tiempo
+            {
+                return g.DpiX / 96f;
+            }
+        }
+
+        // Da a la ventana un tamaño cómodo para ver el logotipo y las tarjetas, sin salirse de la pantalla.
+        private void AjustarTamañoInicial()
+        {
+            float f = EscalaPantalla();
+            Rectangle pantalla = Screen.PrimaryScreen.WorkingArea;
+            int ancho = Math.Min((int)(1120 * f), pantalla.Width - 40);
+            int alto = Math.Min((int)(760 * f), pantalla.Height - 40);
+            MinimumSize = new Size(Math.Min((int)(900 * f), ancho), Math.Min((int)(640 * f), alto));
+            Size = new Size(ancho, alto);
+        }
+
+        // Centra las tarjetas (login e instrucciones) debajo del logotipo y ajusta su tamaño al contenido.
+        private void ColocarTarjetas()
+        {
+            float f = EscalaPantalla();
+            panelLogin.Width = (int)(380 * f);
+            panelLogin.Distribuir();
+
+            // Tarjeta de instrucciones: título, texto y botón uno debajo de otro.
+            int margen = (int)(28 * f);
+            título_intrucciones.Location = new Point(margen, (int)(22 * f));
+            intrucciones.Location = new Point(margen, título_intrucciones.Bottom + (int)(12 * f));
+            btnPruebas.Size = new Size((int)(240 * f), (int)(38 * f));
+            btnPruebas.Location = new Point(margen, intrucciones.Bottom + (int)(20 * f));
+            panelInicio.Size = new Size(Math.Max(intrucciones.Right, título_intrucciones.Right) + margen, btnPruebas.Bottom + margen);
+
+            int margenSuperior = fondoAnimado.AltoMarca + 10;   // espacio reservado para el logotipo
+            foreach (Control tarjeta in new Control[] { panelLogin, panelInicio })
+            {
+                int x = (fondoAnimado.ClientSize.Width - tarjeta.Width) / 2;
+                int y = margenSuperior + Math.Max(0, (fondoAnimado.ClientSize.Height - margenSuperior - tarjeta.Height) / 2);
+                tarjeta.Location = new Point(Math.Max(0, x), y);
+            }
+            fondoAnimado.Invalidate();
         }
 
         private void menuPlanesDeVuelo_Click(object sender, EventArgs e)
@@ -178,24 +327,5 @@ namespace SimuladorDeWindowsForm
             f.ShowDialog();
         }
 
-        private void cerrarSesiónCambiarToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            // pregunta antes, porque se perderán los vuelos que no se hayan guardado
-            DialogResult respuesta = MessageBox.Show("¿Seguro que quieres cerrar sesión? Se perderán los vuelos que no hayas guardado.", "Cerrar sesión", MessageBoxButtons.YesNo);
-            if (respuesta == DialogResult.Yes)
-            {
-                // se borran los datos del usuario anterior
-                ListaVuelos = new FlightPlanList();
-                distanciaSeguridad = 0;
-                tiempoCiclo = 0;
-
-                this.Hide();
-                IniciarSesion();
-                if (usuarioActual != "")
-                {
-                    this.Show();
-                }
-            }
-        }
     }
 }

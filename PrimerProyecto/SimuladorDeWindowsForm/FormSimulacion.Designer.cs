@@ -48,6 +48,8 @@
             this.trackBarTimeline = new System.Windows.Forms.TrackBar();
             this.label5 = new System.Windows.Forms.Label();
             this.btnCambiarAltitud = new System.Windows.Forms.Button();
+            this.btnTema = new System.Windows.Forms.Button();
+            this.btnEstiloTrayectorias = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.trackBarTimeline)).BeginInit();
             this.SuspendLayout();
             // 
@@ -242,11 +244,33 @@
             this.btnCambiarAltitud.UseVisualStyleBackColor = true;
             this.btnCambiarAltitud.Click += new System.EventHandler(this.btnCambiarAltitud_Click);
             // 
+            // btnTema
+            // 
+            this.btnTema.Location = new System.Drawing.Point(1118, 63);
+            this.btnTema.Name = "btnTema";
+            this.btnTema.Size = new System.Drawing.Size(124, 52);
+            this.btnTema.TabIndex = 20;
+            this.btnTema.Text = "Tema: Claro";
+            this.btnTema.UseVisualStyleBackColor = true;
+            this.btnTema.Click += new System.EventHandler(this.btnTema_Click);
+            // 
+            // btnEstiloTrayectorias
+            // 
+            this.btnEstiloTrayectorias.Location = new System.Drawing.Point(1118, 125);
+            this.btnEstiloTrayectorias.Name = "btnEstiloTrayectorias";
+            this.btnEstiloTrayectorias.Size = new System.Drawing.Size(124, 60);
+            this.btnEstiloTrayectorias.TabIndex = 21;
+            this.btnEstiloTrayectorias.Text = "Estilo de trayectorias";
+            this.btnEstiloTrayectorias.UseVisualStyleBackColor = true;
+            this.btnEstiloTrayectorias.Click += new System.EventHandler(this.btnEstiloTrayectorias_Click);
+            // 
             // FormSimulacion
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1252, 686);
+            this.Controls.Add(this.btnEstiloTrayectorias);
+            this.Controls.Add(this.btnTema);
             this.Controls.Add(this.btnCambiarAltitud);
             this.Controls.Add(this.label5);
             this.Controls.Add(this.trackBarTimeline);
@@ -267,7 +291,7 @@
             this.Controls.Add(this.panelEspacioAereo);
             this.Margin = new System.Windows.Forms.Padding(3, 1, 3, 1);
             this.Name = "FormSimulacion";
-            this.Text = "FormSimulacion";
+            this.Text = "Skylane — Espacio aéreo";
             this.Load += new System.EventHandler(this.FormSimulacion_Load);
             ((System.ComponentModel.ISupportInitialize)(this.trackBarTimeline)).EndInit();
             this.ResumeLayout(false);
@@ -296,5 +320,7 @@
         private System.Windows.Forms.TrackBar trackBarTimeline;
         private System.Windows.Forms.Label label5;
         private System.Windows.Forms.Button btnCambiarAltitud;
+        private System.Windows.Forms.Button btnTema;
+        private System.Windows.Forms.Button btnEstiloTrayectorias;
     }
 }

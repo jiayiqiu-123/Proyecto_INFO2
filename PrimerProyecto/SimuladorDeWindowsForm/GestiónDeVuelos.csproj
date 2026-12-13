@@ -49,6 +49,24 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="EstiloTrayectoria.cs" />
+    <Compile Include="FondoAnimado.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="FormEstiloTrayectoria.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FormEstiloTrayectoria.Designer.cs">
+      <DependentUpon>FormEstiloTrayectoria.cs</DependentUpon>
+    </Compile>
+    <Compile Include="LogoApp.cs" />
+    <Compile Include="PanelLogin.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="PanelLogin.Designer.cs">
+      <DependentUpon>PanelLogin.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Tema.cs" />
     <Compile Include="FormCambiarVelocidad.cs">
       <SubType>Form</SubType>
     </Compile>

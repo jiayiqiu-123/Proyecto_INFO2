@@ -35,31 +35,44 @@
             this.parámetrosDeSeguridadToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.espacioAéreoToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.cargarPlanesDeVueloDesdeFicheroToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.btnPruebas = new System.Windows.Forms.Button();
-            this.intrucciones = new System.Windows.Forms.Label();
-            this.título_intrucciones = new System.Windows.Forms.Label();
             this.compañíasAéreasToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.lblUsuario = new System.Windows.Forms.Label();
+            this.aparienciaToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.temaClaroToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.temaRadarToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.separadorApariencia = new System.Windows.Forms.ToolStripSeparator();
+            this.estiloTrayectoriasToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.cuentaToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.cerrarSesiónCambiarToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.cambiarCuentaToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.cerrarSesionToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.fondoAnimado = new SimuladorDeWindowsForm.FondoAnimado();
+            this.panelLogin = new SimuladorDeWindowsForm.PanelLogin();
+            this.panelInicio = new System.Windows.Forms.Panel();
+            this.título_intrucciones = new System.Windows.Forms.Label();
+            this.intrucciones = new System.Windows.Forms.Label();
+            this.btnPruebas = new System.Windows.Forms.Button();
             this.menuStrip1.SuspendLayout();
+            this.fondoAnimado.SuspendLayout();
+            this.panelInicio.SuspendLayout();
             this.SuspendLayout();
-            // 
+            //
             // menuStrip1
-            // 
+            //
+            this.menuStrip1.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.menuStrip1.GripMargin = new System.Windows.Forms.Padding(2, 2, 0, 2);
             this.menuStrip1.ImageScalingSize = new System.Drawing.Size(24, 24);
             this.menuStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.opcionesToolStripMenuItem,
+            this.aparienciaToolStripMenuItem,
             this.cuentaToolStripMenuItem});
             this.menuStrip1.Location = new System.Drawing.Point(0, 0);
             this.menuStrip1.Name = "menuStrip1";
-            this.menuStrip1.Size = new System.Drawing.Size(1200, 33);
+            this.menuStrip1.Padding = new System.Windows.Forms.Padding(8, 4, 8, 4);
+            this.menuStrip1.Size = new System.Drawing.Size(1200, 40);
             this.menuStrip1.TabIndex = 0;
             this.menuStrip1.Text = "menuStrip1";
-            // 
+            //
             // opcionesToolStripMenuItem
-            // 
+            //
             this.opcionesToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.menuPlanesDeVuelo,
             this.parámetrosDeSeguridadToolStripMenuItem,
@@ -67,119 +80,193 @@
             this.cargarPlanesDeVueloDesdeFicheroToolStripMenuItem,
             this.compañíasAéreasToolStripMenuItem});
             this.opcionesToolStripMenuItem.Name = "opcionesToolStripMenuItem";
-            this.opcionesToolStripMenuItem.Size = new System.Drawing.Size(103, 29);
+            this.opcionesToolStripMenuItem.Size = new System.Drawing.Size(107, 32);
             this.opcionesToolStripMenuItem.Text = "Opciones";
-            // 
+            //
             // menuPlanesDeVuelo
-            // 
+            //
             this.menuPlanesDeVuelo.Name = "menuPlanesDeVuelo";
-            this.menuPlanesDeVuelo.Size = new System.Drawing.Size(367, 34);
+            this.menuPlanesDeVuelo.Size = new System.Drawing.Size(386, 34);
             this.menuPlanesDeVuelo.Text = "Menu planes de vuelo";
             this.menuPlanesDeVuelo.Click += new System.EventHandler(this.menuPlanesDeVuelo_Click);
-            // 
+            //
             // parámetrosDeSeguridadToolStripMenuItem
-            // 
+            //
             this.parámetrosDeSeguridadToolStripMenuItem.Name = "parámetrosDeSeguridadToolStripMenuItem";
-            this.parámetrosDeSeguridadToolStripMenuItem.Size = new System.Drawing.Size(367, 34);
+            this.parámetrosDeSeguridadToolStripMenuItem.Size = new System.Drawing.Size(386, 34);
             this.parámetrosDeSeguridadToolStripMenuItem.Text = "Parámetros de seguridad";
             this.parámetrosDeSeguridadToolStripMenuItem.Click += new System.EventHandler(this.parámetrosDeSeguridad_Click);
-            // 
+            //
             // espacioAéreoToolStripMenuItem
-            // 
+            //
             this.espacioAéreoToolStripMenuItem.Name = "espacioAéreoToolStripMenuItem";
-            this.espacioAéreoToolStripMenuItem.Size = new System.Drawing.Size(367, 34);
+            this.espacioAéreoToolStripMenuItem.Size = new System.Drawing.Size(386, 34);
             this.espacioAéreoToolStripMenuItem.Text = "Espacio aéreo";
             this.espacioAéreoToolStripMenuItem.Click += new System.EventHandler(this.espacioAéreo_Click);
-            // 
+            //
             // cargarPlanesDeVueloDesdeFicheroToolStripMenuItem
-            // 
+            //
             this.cargarPlanesDeVueloDesdeFicheroToolStripMenuItem.Name = "cargarPlanesDeVueloDesdeFicheroToolStripMenuItem";
-            this.cargarPlanesDeVueloDesdeFicheroToolStripMenuItem.Size = new System.Drawing.Size(367, 34);
+            this.cargarPlanesDeVueloDesdeFicheroToolStripMenuItem.Size = new System.Drawing.Size(386, 34);
             this.cargarPlanesDeVueloDesdeFicheroToolStripMenuItem.Text = "Cargar simulación desde fichero";
             this.cargarPlanesDeVueloDesdeFicheroToolStripMenuItem.Click += new System.EventHandler(this.cargarPlanesDeVueloDesdeFichero_Click);
-            // 
-            // btnPruebas
-            // 
-            this.btnPruebas.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F);
-            this.btnPruebas.ForeColor = System.Drawing.Color.DeepPink;
-            this.btnPruebas.Location = new System.Drawing.Point(447, 404);
-            this.btnPruebas.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
-            this.btnPruebas.Name = "btnPruebas";
-            this.btnPruebas.Size = new System.Drawing.Size(278, 120);
-            this.btnPruebas.TabIndex = 1;
-            this.btnPruebas.Text = "AUTOCOMPLETAR (solo pruebas)";
-            this.btnPruebas.UseVisualStyleBackColor = true;
-            this.btnPruebas.Click += new System.EventHandler(this.btnPruebas_Click);
-            // 
-            // intrucciones
-            // 
-            this.intrucciones.AutoSize = true;
-            this.intrucciones.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
-            this.intrucciones.Location = new System.Drawing.Point(255, 197);
-            this.intrucciones.Name = "intrucciones";
-            this.intrucciones.Size = new System.Drawing.Size(797, 175);
-            this.intrucciones.TabIndex = 2;
-            this.intrucciones.Text = resources.GetString("intrucciones.Text");
-            this.intrucciones.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // título_intrucciones
-            // 
-            this.título_intrucciones.AutoSize = true;
-            this.título_intrucciones.Font = new System.Drawing.Font("Microsoft Sans Serif", 14F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Underline))));
-            this.título_intrucciones.Location = new System.Drawing.Point(465, 138);
-            this.título_intrucciones.Name = "título_intrucciones";
-            this.título_intrucciones.Size = new System.Drawing.Size(257, 32);
-            this.título_intrucciones.TabIndex = 3;
-            this.título_intrucciones.Text = "INSTRUCCIONES";
-            // 
+            //
             // compañíasAéreasToolStripMenuItem
-            // 
+            //
             this.compañíasAéreasToolStripMenuItem.Name = "compañíasAéreasToolStripMenuItem";
-            this.compañíasAéreasToolStripMenuItem.Size = new System.Drawing.Size(367, 34);
+            this.compañíasAéreasToolStripMenuItem.Size = new System.Drawing.Size(386, 34);
             this.compañíasAéreasToolStripMenuItem.Text = "Compañías aéreas";
             this.compañíasAéreasToolStripMenuItem.Click += new System.EventHandler(this.compañíasAéreasToolStripMenuItem_Click);
-            // 
-            // lblUsuario
-            // 
-            this.lblUsuario.AutoSize = true;
-            this.lblUsuario.Location = new System.Drawing.Point(1007, 9);
-            this.lblUsuario.Name = "lblUsuario";
-            this.lblUsuario.Size = new System.Drawing.Size(68, 20);
-            this.lblUsuario.TabIndex = 4;
-            this.lblUsuario.Text = "Usuario:";
-            // 
+            //
+            // aparienciaToolStripMenuItem
+            //
+            this.aparienciaToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.temaClaroToolStripMenuItem,
+            this.temaRadarToolStripMenuItem,
+            this.separadorApariencia,
+            this.estiloTrayectoriasToolStripMenuItem});
+            this.aparienciaToolStripMenuItem.Name = "aparienciaToolStripMenuItem";
+            this.aparienciaToolStripMenuItem.Size = new System.Drawing.Size(120, 32);
+            this.aparienciaToolStripMenuItem.Text = "Apariencia";
+            //
+            // temaClaroToolStripMenuItem
+            //
+            this.temaClaroToolStripMenuItem.Name = "temaClaroToolStripMenuItem";
+            this.temaClaroToolStripMenuItem.Size = new System.Drawing.Size(386, 34);
+            this.temaClaroToolStripMenuItem.Text = "Tema claro";
+            this.temaClaroToolStripMenuItem.Click += new System.EventHandler(this.temaClaro_Click);
+            //
+            // temaRadarToolStripMenuItem
+            //
+            this.temaRadarToolStripMenuItem.Name = "temaRadarToolStripMenuItem";
+            this.temaRadarToolStripMenuItem.Size = new System.Drawing.Size(386, 34);
+            this.temaRadarToolStripMenuItem.Text = "Tema radar (oscuro)";
+            this.temaRadarToolStripMenuItem.Click += new System.EventHandler(this.temaRadar_Click);
+            //
+            // separadorApariencia
+            //
+            this.separadorApariencia.Name = "separadorApariencia";
+            this.separadorApariencia.Size = new System.Drawing.Size(383, 6);
+            //
+            // estiloTrayectoriasToolStripMenuItem
+            //
+            this.estiloTrayectoriasToolStripMenuItem.Name = "estiloTrayectoriasToolStripMenuItem";
+            this.estiloTrayectoriasToolStripMenuItem.Size = new System.Drawing.Size(386, 34);
+            this.estiloTrayectoriasToolStripMenuItem.Text = "Estilo de trayectorias...";
+            this.estiloTrayectoriasToolStripMenuItem.Click += new System.EventHandler(this.estiloTrayectorias_Click);
+            //
             // cuentaToolStripMenuItem
-            // 
+            //
+            this.cuentaToolStripMenuItem.Alignment = System.Windows.Forms.ToolStripItemAlignment.Right;
             this.cuentaToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.cerrarSesiónCambiarToolStripMenuItem});
+            this.cambiarCuentaToolStripMenuItem,
+            this.cerrarSesionToolStripMenuItem});
             this.cuentaToolStripMenuItem.Name = "cuentaToolStripMenuItem";
-            this.cuentaToolStripMenuItem.Size = new System.Drawing.Size(83, 29);
+            this.cuentaToolStripMenuItem.Size = new System.Drawing.Size(90, 32);
             this.cuentaToolStripMenuItem.Text = "Cuenta";
-            // 
-            // cerrarSesiónCambiarToolStripMenuItem
-            // 
-            this.cerrarSesiónCambiarToolStripMenuItem.Name = "cerrarSesiónCambiarToolStripMenuItem";
-            this.cerrarSesiónCambiarToolStripMenuItem.Size = new System.Drawing.Size(354, 34);
-            this.cerrarSesiónCambiarToolStripMenuItem.Text = "Cerrar sesión / Cambiar sesión";
-            this.cerrarSesiónCambiarToolStripMenuItem.Click += new System.EventHandler(this.cerrarSesiónCambiarToolStripMenuItem_Click);
-            // 
+            //
+            // cambiarCuentaToolStripMenuItem
+            //
+            this.cambiarCuentaToolStripMenuItem.Name = "cambiarCuentaToolStripMenuItem";
+            this.cambiarCuentaToolStripMenuItem.Size = new System.Drawing.Size(270, 34);
+            this.cambiarCuentaToolStripMenuItem.Text = "Cambiar de cuenta";
+            this.cambiarCuentaToolStripMenuItem.Click += new System.EventHandler(this.cambiarCuenta_Click);
+            //
+            // cerrarSesionToolStripMenuItem
+            //
+            this.cerrarSesionToolStripMenuItem.Name = "cerrarSesionToolStripMenuItem";
+            this.cerrarSesionToolStripMenuItem.Size = new System.Drawing.Size(270, 34);
+            this.cerrarSesionToolStripMenuItem.Text = "Cerrar sesión";
+            this.cerrarSesionToolStripMenuItem.Click += new System.EventHandler(this.cerrarSesion_Click);
+            //
+            // fondoAnimado
+            //
+            this.fondoAnimado.Controls.Add(this.panelInicio);
+            this.fondoAnimado.Controls.Add(this.panelLogin);
+            this.fondoAnimado.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.fondoAnimado.Location = new System.Drawing.Point(0, 40);
+            this.fondoAnimado.MostrarMarca = true;
+            this.fondoAnimado.Name = "fondoAnimado";
+            this.fondoAnimado.Size = new System.Drawing.Size(1200, 680);
+            this.fondoAnimado.TabIndex = 1;
+            this.fondoAnimado.Tag = "noTema";
+            //
+            // panelLogin
+            //
+            this.panelLogin.Location = new System.Drawing.Point(360, 170);
+            this.panelLogin.Name = "panelLogin";
+            this.panelLogin.Size = new System.Drawing.Size(480, 452);
+            this.panelLogin.TabIndex = 0;
+            this.panelLogin.Tag = "tarjeta";
+            //
+            // panelInicio
+            //
+            this.panelInicio.Controls.Add(this.título_intrucciones);
+            this.panelInicio.Controls.Add(this.intrucciones);
+            this.panelInicio.Controls.Add(this.btnPruebas);
+            this.panelInicio.Location = new System.Drawing.Point(150, 170);
+            this.panelInicio.Name = "panelInicio";
+            this.panelInicio.Padding = new System.Windows.Forms.Padding(36);
+            this.panelInicio.Size = new System.Drawing.Size(900, 430);
+            this.panelInicio.TabIndex = 1;
+            this.panelInicio.Tag = "tarjeta";
+            this.panelInicio.Visible = false;
+            //
+            // título_intrucciones
+            //
+            this.título_intrucciones.AutoSize = true;
+            this.título_intrucciones.Font = new System.Drawing.Font("Segoe UI Semibold", 15F);
+            this.título_intrucciones.Location = new System.Drawing.Point(36, 28);
+            this.título_intrucciones.Name = "título_intrucciones";
+            this.título_intrucciones.Size = new System.Drawing.Size(180, 41);
+            this.título_intrucciones.TabIndex = 0;
+            this.título_intrucciones.Text = "Instrucciones";
+            //
+            // intrucciones
+            //
+            this.intrucciones.AutoSize = true;
+            this.intrucciones.Font = new System.Drawing.Font("Segoe UI", 10.5F);
+            this.intrucciones.Location = new System.Drawing.Point(40, 84);
+            this.intrucciones.Name = "intrucciones";
+            this.intrucciones.Size = new System.Drawing.Size(797, 175);
+            this.intrucciones.TabIndex = 1;
+            this.intrucciones.Text = resources.GetString("intrucciones.Text");
+            this.intrucciones.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            //
+            // btnPruebas
+            //
+            this.btnPruebas.Font = new System.Drawing.Font("Segoe UI Semibold", 10.5F);
+            this.btnPruebas.Location = new System.Drawing.Point(40, 350);
+            this.btnPruebas.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.btnPruebas.Name = "btnPruebas";
+            this.btnPruebas.Size = new System.Drawing.Size(320, 48);
+            this.btnPruebas.TabIndex = 2;
+            this.btnPruebas.Tag = "principal";
+            this.btnPruebas.Text = "Autocompletar (solo pruebas)";
+            this.btnPruebas.UseVisualStyleBackColor = true;
+            this.btnPruebas.Click += new System.EventHandler(this.btnPruebas_Click);
+            //
             // Principal
-            // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
+            //
+            this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 18F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1200, 692);
-            this.Controls.Add(this.lblUsuario);
-            this.Controls.Add(this.título_intrucciones);
-            this.Controls.Add(this.intrucciones);
-            this.Controls.Add(this.btnPruebas);
+            this.ClientSize = new System.Drawing.Size(1200, 720);
+            this.Controls.Add(this.fondoAnimado);
             this.Controls.Add(this.menuStrip1);
             this.MainMenuStrip = this.menuStrip1;
             this.Margin = new System.Windows.Forms.Padding(4);
+            this.MinimumSize = new System.Drawing.Size(1000, 700);
             this.Name = "Principal";
-            this.Text = "Principal";
+            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
+            this.Text = "Skylane — Deconflicting Tool";
+            this.FormClosed += new System.Windows.Forms.FormClosedEventHandler(this.Principal_FormClosed);
             this.Load += new System.EventHandler(this.Principal_Load);
+            this.Resize += new System.EventHandler(this.Principal_Resize);
             this.menuStrip1.ResumeLayout(false);
             this.menuStrip1.PerformLayout();
+            this.fondoAnimado.ResumeLayout(false);
+            this.panelInicio.ResumeLayout(false);
+            this.panelInicio.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -197,8 +284,16 @@
         private System.Windows.Forms.Label intrucciones;
         private System.Windows.Forms.Label título_intrucciones;
         private System.Windows.Forms.ToolStripMenuItem compañíasAéreasToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem aparienciaToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem temaClaroToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem temaRadarToolStripMenuItem;
+        private System.Windows.Forms.ToolStripSeparator separadorApariencia;
+        private System.Windows.Forms.ToolStripMenuItem estiloTrayectoriasToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem cuentaToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem cerrarSesiónCambiarToolStripMenuItem;
-        private System.Windows.Forms.Label lblUsuario;
+        private System.Windows.Forms.ToolStripMenuItem cambiarCuentaToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem cerrarSesionToolStripMenuItem;
+        private FondoAnimado fondoAnimado;
+        private PanelLogin panelLogin;
+        private System.Windows.Forms.Panel panelInicio;
     }
 }
