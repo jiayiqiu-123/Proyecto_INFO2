@@ -36,11 +36,12 @@
             this.espacioAéreoToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.cargarPlanesDeVueloDesdeFicheroToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.compañíasAéreasToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.separadorOpciones = new System.Windows.Forms.ToolStripSeparator();
+            this.borrarTodoToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.btnTutorial = new System.Windows.Forms.Button();
             this.aparienciaToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.temaClaroToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.temaRadarToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.separadorApariencia = new System.Windows.Forms.ToolStripSeparator();
-            this.estiloTrayectoriasToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.cuentaToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.cambiarCuentaToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.cerrarSesionToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -78,7 +79,9 @@
             this.parámetrosDeSeguridadToolStripMenuItem,
             this.espacioAéreoToolStripMenuItem,
             this.cargarPlanesDeVueloDesdeFicheroToolStripMenuItem,
-            this.compañíasAéreasToolStripMenuItem});
+            this.compañíasAéreasToolStripMenuItem,
+            this.separadorOpciones,
+            this.borrarTodoToolStripMenuItem});
             this.opcionesToolStripMenuItem.Name = "opcionesToolStripMenuItem";
             this.opcionesToolStripMenuItem.Size = new System.Drawing.Size(107, 32);
             this.opcionesToolStripMenuItem.Text = "Opciones";
@@ -118,13 +121,23 @@
             this.compañíasAéreasToolStripMenuItem.Text = "Compañías aéreas";
             this.compañíasAéreasToolStripMenuItem.Click += new System.EventHandler(this.compañíasAéreasToolStripMenuItem_Click);
             //
+            // separadorOpciones
+            //
+            this.separadorOpciones.Name = "separadorOpciones";
+            this.separadorOpciones.Size = new System.Drawing.Size(383, 6);
+            //
+            // borrarTodoToolStripMenuItem
+            //
+            this.borrarTodoToolStripMenuItem.Name = "borrarTodoToolStripMenuItem";
+            this.borrarTodoToolStripMenuItem.Size = new System.Drawing.Size(386, 34);
+            this.borrarTodoToolStripMenuItem.Text = "Borrar todo y empezar de cero";
+            this.borrarTodoToolStripMenuItem.Click += new System.EventHandler(this.borrarTodo_Click);
+            //
             // aparienciaToolStripMenuItem
             //
             this.aparienciaToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.temaClaroToolStripMenuItem,
-            this.temaRadarToolStripMenuItem,
-            this.separadorApariencia,
-            this.estiloTrayectoriasToolStripMenuItem});
+            this.temaRadarToolStripMenuItem});
             this.aparienciaToolStripMenuItem.Name = "aparienciaToolStripMenuItem";
             this.aparienciaToolStripMenuItem.Size = new System.Drawing.Size(120, 32);
             this.aparienciaToolStripMenuItem.Text = "Apariencia";
@@ -142,18 +155,6 @@
             this.temaRadarToolStripMenuItem.Size = new System.Drawing.Size(386, 34);
             this.temaRadarToolStripMenuItem.Text = "Tema radar (oscuro)";
             this.temaRadarToolStripMenuItem.Click += new System.EventHandler(this.temaRadar_Click);
-            //
-            // separadorApariencia
-            //
-            this.separadorApariencia.Name = "separadorApariencia";
-            this.separadorApariencia.Size = new System.Drawing.Size(383, 6);
-            //
-            // estiloTrayectoriasToolStripMenuItem
-            //
-            this.estiloTrayectoriasToolStripMenuItem.Name = "estiloTrayectoriasToolStripMenuItem";
-            this.estiloTrayectoriasToolStripMenuItem.Size = new System.Drawing.Size(386, 34);
-            this.estiloTrayectoriasToolStripMenuItem.Text = "Estilo de trayectorias...";
-            this.estiloTrayectoriasToolStripMenuItem.Click += new System.EventHandler(this.estiloTrayectorias_Click);
             //
             // cuentaToolStripMenuItem
             //
@@ -204,6 +205,7 @@
             this.panelInicio.Controls.Add(this.título_intrucciones);
             this.panelInicio.Controls.Add(this.intrucciones);
             this.panelInicio.Controls.Add(this.btnPruebas);
+            this.panelInicio.Controls.Add(this.btnTutorial);
             this.panelInicio.Location = new System.Drawing.Point(150, 170);
             this.panelInicio.Name = "panelInicio";
             this.panelInicio.Padding = new System.Windows.Forms.Padding(36);
@@ -242,9 +244,20 @@
             this.btnPruebas.Size = new System.Drawing.Size(320, 48);
             this.btnPruebas.TabIndex = 2;
             this.btnPruebas.Tag = "principal";
-            this.btnPruebas.Text = "Autocompletar (solo pruebas)";
+            this.btnPruebas.Text = "Autocompletar (6 vuelos de prueba)";
             this.btnPruebas.UseVisualStyleBackColor = true;
             this.btnPruebas.Click += new System.EventHandler(this.btnPruebas_Click);
+            //
+            // btnTutorial
+            //
+            this.btnTutorial.Font = new System.Drawing.Font("Segoe UI Semibold", 10.5F);
+            this.btnTutorial.Location = new System.Drawing.Point(380, 350);
+            this.btnTutorial.Name = "btnTutorial";
+            this.btnTutorial.Size = new System.Drawing.Size(320, 48);
+            this.btnTutorial.TabIndex = 3;
+            this.btnTutorial.Text = "Tutorial: cómo usar Skylane";
+            this.btnTutorial.UseVisualStyleBackColor = true;
+            this.btnTutorial.Click += new System.EventHandler(this.btnTutorial_Click);
             //
             // Principal
             //
@@ -284,11 +297,12 @@
         private System.Windows.Forms.Label intrucciones;
         private System.Windows.Forms.Label título_intrucciones;
         private System.Windows.Forms.ToolStripMenuItem compañíasAéreasToolStripMenuItem;
+        private System.Windows.Forms.ToolStripSeparator separadorOpciones;
+        private System.Windows.Forms.ToolStripMenuItem borrarTodoToolStripMenuItem;
+        private System.Windows.Forms.Button btnTutorial;
         private System.Windows.Forms.ToolStripMenuItem aparienciaToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem temaClaroToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem temaRadarToolStripMenuItem;
-        private System.Windows.Forms.ToolStripSeparator separadorApariencia;
-        private System.Windows.Forms.ToolStripMenuItem estiloTrayectoriasToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem cuentaToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem cambiarCuentaToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem cerrarSesionToolStripMenuItem;

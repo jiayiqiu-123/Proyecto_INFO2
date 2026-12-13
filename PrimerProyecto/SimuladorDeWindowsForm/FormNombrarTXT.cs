@@ -20,9 +20,15 @@ namespace SimuladorDeWindowsForm
         {
             this.ListaVuelos = listaVuelos;
         }
+        // Crea la ventana con el tema y el icono de la aplicación.
         public FormNombrarTXT()
         {
             InitializeComponent();
+
+            // Apariencia común de Skylane: colores del tema activo e icono de la aplicación.
+            Aceptar.Tag = "principal";   // botón de la acción principal, con el color de acento
+            Tema.Aplicar(this);
+            this.Icon = LogoApp.Icono();
         }
 
         // Guarda la lista de vuelos en un fichero .txt con el nombre introducido.
@@ -41,7 +47,15 @@ namespace SimuladorDeWindowsForm
             try
             {
                 ListaVuelos.GuardarEnArchivo(ruta);
-                MessageBox.Show("Lista de vuelos guardada correctamente en " + ruta);
+
+                // Se muestra la ruta completa para que el usuario sepa dónde ha quedado el fichero,
+                // y se le ofrece abrir la carpeta con el fichero ya seleccionado.
+                string rutaCompleta = System.IO.Path.GetFullPath(ruta);
+                DialogResult abrir = MessageBox.Show(
+                    "Lista de vuelos guardada correctamente en:\n\n" + rutaCompleta + "\n\n¿Quieres abrir la carpeta donde se ha guardado?",
+                    "Fichero guardado", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
+                if (abrir == DialogResult.Yes)
+                    System.Diagnostics.Process.Start("explorer.exe", "/select,\"" + rutaCompleta + "\"");
                 Close();
             }
             catch (Exception ex)
@@ -54,11 +68,6 @@ namespace SimuladorDeWindowsForm
         private void Cancelar_Click(object sender, EventArgs e)
         {
             Close();
-        }
-
-        private void FormNombrarTXT_Load(object sender, EventArgs e)
-        {
-
         }
     }
 }

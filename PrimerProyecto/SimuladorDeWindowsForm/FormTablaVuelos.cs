@@ -14,9 +14,14 @@ namespace SimuladorDeWindowsForm
     public partial class FormTablaVuelos : Form
     {
         FlightPlanList ListaVuelos = new FlightPlanList();
+        // Crea la ventana con el tema y el icono de la aplicación.
         public FormTablaVuelos()
         {
             InitializeComponent();
+
+            // Apariencia común de Skylane: colores del tema activo e icono de la aplicación.
+            Tema.Aplicar(this);
+            this.Icon = LogoApp.Icono();
         }
         // Setter para la lista de vuelos, que se usará para rellenar la tabla.
         public void SetListaVuelos(FlightPlanList listaVuelos)
@@ -29,6 +34,7 @@ namespace SimuladorDeWindowsForm
             dgvVuelos.Columns.Clear();
             dgvVuelos.Columns.Add("Id", "Identificador");
             dgvVuelos.Columns.Add("Company", "Compañía");
+            dgvVuelos.Columns.Add("Categoria", "Categoría");
             dgvVuelos.Columns.Add("Velocidad", "Velocidad (km/h)");
             dgvVuelos.Columns.Add("Altitud", "Altitud (FL)");
             dgvVuelos.Columns.Add("PosX", "Posición X");
@@ -52,6 +58,7 @@ namespace SimuladorDeWindowsForm
                 int fila = dgvVuelos.Rows.Add(
                     vuelo.GetId(),
                     vuelo.GetCompany(),
+                    vuelo.GetCategoria().ToString(),
                     vuelo.GetVelocidad().ToString("F2"),
                     "FL" + (vuelo.GetAltitud() / 100).ToString("D3"),
                     vuelo.GetCurrentPosition().GetX().ToString("F2"),

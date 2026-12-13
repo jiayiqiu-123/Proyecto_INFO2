@@ -99,16 +99,17 @@ namespace SimuladorDeWindowsForm
             }
             else
             {
-                Fondo = Color.FromArgb(243, 245, 249);
-                Superficie = Color.White;
-                Texto = Color.FromArgb(31, 41, 55);
-                TextoSecundario = Color.FromArgb(107, 114, 128);
+                // Tema claro en tonos azul cielo.
+                Fondo = Color.FromArgb(226, 239, 252);
+                Superficie = Color.FromArgb(246, 251, 255);
+                Texto = Color.FromArgb(22, 44, 74);
+                TextoSecundario = Color.FromArgb(84, 112, 145);
                 Acento = Color.FromArgb(37, 99, 235);
                 TextoSobreAcento = Color.White;
-                Borde = Color.FromArgb(209, 213, 219);
-                BotonHover = Color.FromArgb(232, 238, 250);
-                EspacioAereo = Color.White;
-                Rejilla = Color.FromArgb(232, 236, 242);
+                Borde = Color.FromArgb(178, 206, 236);
+                BotonHover = Color.FromArgb(212, 231, 251);
+                EspacioAereo = Color.FromArgb(246, 251, 255);
+                Rejilla = Color.FromArgb(214, 230, 247);
                 CirculoSeguridad = Color.OrangeRed;
                 AvisoVertical = Color.FromArgb(217, 119, 6);
                 Error = Color.FromArgb(220, 38, 38);
@@ -127,6 +128,12 @@ namespace SimuladorDeWindowsForm
             {
                 control.BackColor = Fondo;
                 control.ForeColor = Texto;
+
+                // Los formularios sin fuente propia usan la fuente por defecto del sistema, que depende del idioma de
+                // Windows (en Windows en chino es SimSun/宋体 y el texto se ve torcido). Se fija la fuente con la que
+                // se diseñaron (Microsoft Sans Serif 8.25) para que se vean igual en cualquier ordenador.
+                if (control.Font.Equals(Control.DefaultFont) && control.Font.Name != "Microsoft Sans Serif")
+                    control.Font = new Font("Microsoft Sans Serif", 8.25f);
             }
             else if (control is Button)
             {

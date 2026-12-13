@@ -22,13 +22,19 @@ namespace SimuladorDeWindowsForm
         {
             return distSeguridad;
         }
+        // Devuelve el tiempo de ciclo introducido (0 si se ha cancelado).
         public double GetTiempoCiclo()
         {
             return tiempoCiclo;
         }
+        // Crea la ventana con el tema y el icono de la aplicación.
         public FormParametros()
         {
             InitializeComponent();
+
+            // Apariencia común de Skylane: colores del tema activo e icono de la aplicación.
+            Tema.Aplicar(this);
+            this.Icon = LogoApp.Icono();
         }
 
         // Botón guardar
@@ -59,19 +65,17 @@ namespace SimuladorDeWindowsForm
             {
                 MessageBox.Show("Introduce números válidos.");
             }
+            catch (OverflowException)
+            {
+                MessageBox.Show("El número es demasiado grande.");
+            }
         }
 
         // Botón cancelar
         // Se dejan los valores a 0 para que Principal sepa que no se guardó nada
         private void Cancelar_Click(object sender, EventArgs e)
         {
-
             Close();
-        }
-
-        private void FormParametros_Load(object sender, EventArgs e)
-        {
-
         }
     }
 }

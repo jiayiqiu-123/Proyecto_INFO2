@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Data;
 using System.Data.SQLite;
+using System.IO;
 
 namespace FlightLib
 {
@@ -17,7 +18,13 @@ namespace FlightLib
         public void Iniciar()
         {
             //ruta desde bin\Debug hasta el fichero de la base de datos
-            string dataSource = "Data Source=..\\..\\..\\BaseDatos\\proyecto.db";
+            string rutaBaseDatos = "..\\..\\..\\BaseDatos\\proyecto.db";
+            // Si el fichero no existe (por ejemplo, porque el nombre está mal escrito) se avisa con una excepción.
+            // Sin esta comprobación SQLite crearía una base de datos vacía nueva y los errores aparecerían más tarde.
+            if (!File.Exists(rutaBaseDatos))
+                throw new FileNotFoundException("No se encuentra la base de datos: " + rutaBaseDatos);
+            // FailIfMissing: tampoco se crea una base de datos nueva si el fichero desaparece justo antes de abrirlo
+            string dataSource = "Data Source=" + rutaBaseDatos + ";FailIfMissing=True";
             //se crea el conector con esa ruta
             cnx = new SQLiteConnection(dataSource);
             //se abre la conexión
@@ -31,7 +38,9 @@ namespace FlightLib
         //cierra la conexión con la base de datos
         public void Cerrar()
         {
-            cnx.Close();
+            // si la conexión no se llegó a abrir (por ejemplo, porque no existe la base de datos) no hay nada que cerrar
+            if (cnx != null)
+                cnx.Close();
         }
 
         //devuelve el usuario que ha iniciado sesión
@@ -82,7 +91,6 @@ namespace FlightLib
         //devuelve 0 si son correctos, -1 si el usuario no existe y -2 si la contraseña es incorrecta
         public int comprobarLogin(string username, string password)
         {
-
             DataTable consulta = buscarUsuario(username);
 
             //si no hay ninguna fila, el usuario no existe
@@ -95,7 +103,6 @@ namespace FlightLib
             //se compara la contraseña guardada con la escrita
             if (guardada == password)
             {
-
                 //login correcto: se guarda quién ha entrado
                 usuarioActual = username;
                 return 0;
@@ -109,7 +116,6 @@ namespace FlightLib
         //y -3 si el usuario ya existe o no se ha podido crear
         public int registrarUsuario(string username, string password)
         {
-
             //el usuario no puede estar vacío
             if (username == "")
                 return -1;
@@ -177,9 +183,6 @@ namespace FlightLib
                 return 0;
             else
                 return -1;
-
         }
-
     }
-
 }

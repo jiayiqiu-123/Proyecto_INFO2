@@ -16,9 +16,14 @@ namespace SimuladorDeWindowsForm
         FlightPlan vueloSeleccionado;
         FlightPlanList listaVuelos;
 
+        // Crea la ventana con el tema y el icono de la aplicación.
         public FormDistancia()
         {
             InitializeComponent();
+
+            // Apariencia común de Skylane: colores del tema activo e icono de la aplicación.
+            Tema.Aplicar(this);
+            this.Icon = LogoApp.Icono();
         }
 
         // Setters para el vuelo seleccionado y la lista de vuelos.
@@ -27,6 +32,7 @@ namespace SimuladorDeWindowsForm
             vueloSeleccionado = vuelo;
         }
 
+        // Recibe la lista de vuelos con los que se calcularán las distancias. Parámetro: vuelos, la lista.
         public void SetListaVuelos(FlightPlanList vuelos)
         {
             listaVuelos = vuelos;

@@ -44,6 +44,8 @@
             this.button2 = new System.Windows.Forms.Button();
             this.txtCompany1 = new System.Windows.Forms.TextBox();
             this.label11 = new System.Windows.Forms.Label();
+            this.lblCategoria = new System.Windows.Forms.Label();
+            this.cmbCategoria = new System.Windows.Forms.ComboBox();
             this.SuspendLayout();
             // 
             // txtid1
@@ -143,7 +145,7 @@
             // 
             // button1
             // 
-            this.button1.Location = new System.Drawing.Point(120, 299);
+            this.button1.Location = new System.Drawing.Point(120, 315);
             this.button1.Name = "button1";
             this.button1.Size = new System.Drawing.Size(75, 23);
             this.button1.TabIndex = 33;
@@ -153,7 +155,7 @@
             // 
             // button2
             // 
-            this.button2.Location = new System.Drawing.Point(206, 299);
+            this.button2.Location = new System.Drawing.Point(206, 315);
             this.button2.Name = "button2";
             this.button2.Size = new System.Drawing.Size(75, 23);
             this.button2.TabIndex = 34;
@@ -178,12 +180,36 @@
             this.label11.Size = new System.Drawing.Size(56, 13);
             this.label11.TabIndex = 36;
             this.label11.Text = "Compañía";
+            //
+            // lblCategoria
+            //
+            this.lblCategoria.AutoSize = true;
+            this.lblCategoria.Location = new System.Drawing.Point(91, 263);
+            this.lblCategoria.Name = "lblCategoria";
+            this.lblCategoria.Size = new System.Drawing.Size(54, 13);
+            this.lblCategoria.TabIndex = 37;
+            this.lblCategoria.Text = "Categoría";
+            //
+            // cmbCategoria
+            //
+            this.cmbCategoria.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbCategoria.FormattingEnabled = true;
+            this.cmbCategoria.Items.AddRange(new object[] {
+            "Heavy (seguridad x1.5)",
+            "Medium (seguridad x1)",
+            "Light (seguridad x0.75)"});
+            this.cmbCategoria.Location = new System.Drawing.Point(151, 260);
+            this.cmbCategoria.Name = "cmbCategoria";
+            this.cmbCategoria.Size = new System.Drawing.Size(150, 21);
+            this.cmbCategoria.TabIndex = 38;
             // 
             // FormPlanesDeVuelo
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(390, 439);
+            this.Controls.Add(this.cmbCategoria);
+            this.Controls.Add(this.lblCategoria);
             this.Controls.Add(this.label11);
             this.Controls.Add(this.txtCompany1);
             this.Controls.Add(this.button2);
@@ -202,7 +228,6 @@
             this.Controls.Add(this.txtid1);
             this.Name = "FormPlanesDeVuelo";
             this.Text = "Planes de vuelo";
-            this.Load += new System.EventHandler(this.FormPlanesDeVuelo_Load);
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -226,6 +251,8 @@
         private System.Windows.Forms.Button button2;
         private System.Windows.Forms.TextBox txtCompany1;
         private System.Windows.Forms.Label label11;
+        private System.Windows.Forms.Label lblCategoria;
+        private System.Windows.Forms.ComboBox cmbCategoria;
     }
 }
 

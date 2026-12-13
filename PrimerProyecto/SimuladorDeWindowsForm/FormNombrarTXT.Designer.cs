@@ -97,7 +97,6 @@
             this.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.Name = "FormNombrarTXT";
             this.Text = "FormNombrarTXT";
-            this.Load += new System.EventHandler(this.FormNombrarTXT_Load);
             this.ResumeLayout(false);
             this.PerformLayout();
 

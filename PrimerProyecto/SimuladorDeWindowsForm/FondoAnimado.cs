@@ -15,6 +15,7 @@ namespace SimuladorDeWindowsForm
     {
         const int Pixel = 4;            // tamaño en pantalla de cada "píxel" del dibujo
         const int MaxEstela = 70;       // puntos máximos que guarda la estela del avión
+        static readonly Font FuenteLema = new Font("Segoe UI", 10f);   // se crea una vez y se reutiliza en cada fotograma
 
         readonly Timer temporizador = new Timer();
         readonly Random azar = new Random();
@@ -267,13 +268,14 @@ namespace SimuladorDeWindowsForm
         // Dibuja las estrellas; algunas parpadean según el número de fotograma.
         void DibujarEstrellas(Graphics g)
         {
-            for (int i = 0; i < estrellas.Count; i++)
+            // Solo dos brochas para todas las estrellas (y no una por estrella en cada fotograma).
+            using (Brush brillante = new SolidBrush(Color.FromArgb(230, 255, 240)))
+            using (Brush tenue = new SolidBrush(Color.FromArgb(90, 140, 120)))
             {
-                bool brillante = (i + fotograma / 12) % 7 == 0;
-                Color c = brillante ? Color.FromArgb(230, 255, 240) : Color.FromArgb(90, 140, 120);
-                using (Brush b = new SolidBrush(c))
+                for (int i = 0; i < estrellas.Count; i++)
                 {
-                    g.FillRectangle(b, estrellas[i].X, estrellas[i].Y, 1, 1);
+                    bool esBrillante = (i + fotograma / 12) % 7 == 0;
+                    g.FillRectangle(esBrillante ? brillante : tenue, estrellas[i].X, estrellas[i].Y, 1, 1);
                 }
             }
         }
@@ -303,15 +305,16 @@ namespace SimuladorDeWindowsForm
         void DibujarEstela(Graphics g)
         {
             int i = 0, total = estela.Count;
-            foreach (PointF p in estela)
+            Color baseEstela = Tema.EsRadar ? Color.FromArgb(140, 200, 170) : Color.White;
+            // Una sola brocha: en cada punto solo cambia su transparencia.
+            using (SolidBrush b = new SolidBrush(baseEstela))
             {
-                int alfa = 30 + 170 * i / Math.Max(1, total);
-                Color c = Tema.EsRadar ? Color.FromArgb(alfa, 140, 200, 170) : Color.FromArgb(alfa, 255, 255, 255);
-                using (Brush b = new SolidBrush(c))
+                foreach (PointF p in estela)
                 {
+                    b.Color = Color.FromArgb(30 + 170 * i / Math.Max(1, total), baseEstela);
                     g.FillRectangle(b, (int)p.X, (int)p.Y, 1, 1);
+                    i++;
                 }
-                i++;
             }
         }
 
@@ -363,11 +366,7 @@ namespace SimuladorDeWindowsForm
             float x = (Width - ancho) / 2;
             float y = 18 * f;
 
-            float anchoLema;
-            using (Font fuenteLema = new Font("Segoe UI", 10f))
-            {
-                anchoLema = g.MeasureString(LogoApp.Lema, fuenteLema).Width;
-            }
+            float anchoLema = g.MeasureString(LogoApp.Lema, FuenteLema).Width;
             float anchoFranja = Math.Max(ancho, anchoLema) + 52 * f;
             RectangleF franja = new RectangleF((Width - anchoFranja) / 2, y - 10 * f, anchoFranja, alto + 46 * f);
             using (GraphicsPath forma = LogoApp.Redondeado(franja, 16 * f))
@@ -379,11 +378,10 @@ namespace SimuladorDeWindowsForm
             }
 
             LogoApp.DibujarMarca(g, x, y, alto);
-            using (Font fuente = new Font("Segoe UI", 10f))
             using (Brush b = new SolidBrush(Tema.TextoSecundario))
             {
-                SizeF tam = g.MeasureString(LogoApp.Lema, fuente);
-                g.DrawString(LogoApp.Lema, fuente, b, (Width - tam.Width) / 2, y + alto + 6 * f);
+                SizeF tam = g.MeasureString(LogoApp.Lema, FuenteLema);
+                g.DrawString(LogoApp.Lema, FuenteLema, b, (Width - tam.Width) / 2, y + alto + 6 * f);
             }
         }
 
