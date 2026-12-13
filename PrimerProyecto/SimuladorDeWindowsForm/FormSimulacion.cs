@@ -14,14 +14,17 @@ namespace SimuladorDeWindowsForm
     public partial class FormSimulacion : Form
     {
         FlightPlanList ListaVuelos = new FlightPlanList();
-        bool enConflicto = false;
         // esto me servirá como variable para el conflicto, en el buttonPredicción
        
         int multiplicadorVelocidad = 1; // velocidad de reproducción: 1, 2 o 3
 
+        // Fuente de las etiquetas de la rejilla: se crea una sola vez y se reutiliza en cada repintado.
+        static readonly Font FuenteRejilla = new Font("Segoe UI", 7f);
+
         // Temporizador solo visual: hace girar el barrido del radar cuando el tema radar está activo.
         readonly Timer timerRadar = new Timer();
 
+        // Crea la ventana de simulación: enlaza eventos, aplica el tema y prepara el temporizador del radar.
         public FormSimulacion()
         {
             InitializeComponent();
@@ -67,11 +70,13 @@ namespace SimuladorDeWindowsForm
             panelEspacioAereo.Invalidate();
         }
 
+        // Cuando cambia el tema se vuelve a pintar la ventana con los nuevos colores.
         private void Tema_Cambiado(object sender, EventArgs e)
         {
             AplicarTema();
         }
 
+        // Cuando cambia algún estilo de trayectoria se repinta el espacio aéreo.
         private void Estilos_Cambiado(object sender, EventArgs e)
         {
             panelEspacioAereo.Invalidate();
@@ -91,6 +96,14 @@ namespace SimuladorDeWindowsForm
             f.ShowDialog();
         }
 
+        // Muestra el listado de cambios de velocidad (a mano o al resolver conflictos) con el contacto de cada compañía.
+        private void btnCambiosVelocidad_Click(object sender, EventArgs e)
+        {
+            FormCambiosVelocidad f = new FormCambiosVelocidad();
+            f.SetCambios(ListaVuelos.GetCambiosVelocidad());
+            f.ShowDialog();
+        }
+
         // Dibuja el fondo del espacio aéreo según el tema.
         // Tema claro: rejilla cada 50 unidades con coordenadas. Tema radar: anillos de distancia,
         // ejes y un barrido giratorio que deja una estela, como en una pantalla de radar real.
@@ -100,7 +113,6 @@ namespace SimuladorDeWindowsForm
             RectangleF zona = new RectangleF(margenX + 6 * escala, margenY + 6 * escala, 800 * escala, 550 * escala);
             using (Pen rejilla = new Pen(Tema.Rejilla, 1))
             using (Brush textoRejilla = new SolidBrush(Tema.TextoSecundario))
-            using (Font fuentePequeña = new Font("Segoe UI", 7f))
             {
                 if (!Tema.EsRadar)
                 {
@@ -109,14 +121,14 @@ namespace SimuladorDeWindowsForm
                         float x = zona.X + u * escala;
                         g.DrawLine(rejilla, x, zona.Top, x, zona.Bottom);
                         if (u % 100 == 0 && u > 0 && u < 800)
-                            g.DrawString(u.ToString(), fuentePequeña, textoRejilla, x + 2, zona.Top + 2);
+                            g.DrawString(u.ToString(), FuenteRejilla, textoRejilla, x + 2, zona.Top + 2);
                     }
                     for (int u = 0; u <= 550; u += 50)
                     {
                         float y = zona.Y + u * escala;
                         g.DrawLine(rejilla, zona.Left, y, zona.Right, y);
                         if (u % 100 == 0 && u > 0)
-                            g.DrawString(u.ToString(), fuentePequeña, textoRejilla, zona.Left + 2, y + 2);
+                            g.DrawString(u.ToString(), FuenteRejilla, textoRejilla, zona.Left + 2, y + 2);
                     }
                     return;
                 }
@@ -128,12 +140,13 @@ namespace SimuladorDeWindowsForm
                 g.SetClip(zona);
 
                 // Barrido: un sector brillante seguido de sectores cada vez más transparentes.
+                // Se usa una sola brocha y solo se le cambia el color en cada sector (no se crea un objeto por sector).
                 float angulo = (Environment.TickCount / 1000f * 72f) % 360f;   // una vuelta cada 5 s
-                for (int k = 0; k < 18; k++)
+                using (SolidBrush sector = new SolidBrush(Tema.Acento))
                 {
-                    int alfa = (int)(70 * (1 - k / 18f));
-                    using (Brush sector = new SolidBrush(Color.FromArgb(alfa, Tema.Acento)))
+                    for (int k = 0; k < 18; k++)
                     {
+                        sector.Color = Color.FromArgb((int)(70 * (1 - k / 18f)), Tema.Acento);
                         g.FillPie(sector, centro.X - radioMax, centro.Y - radioMax, radioMax * 2, radioMax * 2, angulo - (k + 1) * 2.5f, 2.5f);
                     }
                 }
@@ -143,7 +156,7 @@ namespace SimuladorDeWindowsForm
                 {
                     float rp = r * escala;
                     g.DrawEllipse(rejilla, centro.X - rp, centro.Y - rp, rp * 2, rp * 2);
-                    g.DrawString(r.ToString(), fuentePequeña, textoRejilla, centro.X + 3, centro.Y - rp + 2);
+                    g.DrawString(r.ToString(), FuenteRejilla, textoRejilla, centro.X + 3, centro.Y - rp + 2);
                 }
                 g.DrawLine(rejilla, zona.Left, centro.Y, zona.Right, centro.Y);
                 g.DrawLine(rejilla, centro.X, zona.Top, centro.X, zona.Bottom);
@@ -205,9 +218,11 @@ namespace SimuladorDeWindowsForm
                     }
 
                     Color colorAviso = ListaVuelos.GetColorAvisoConflicto(vuelo);
-                    float diametro = ListaVuelos.GetDistanciaSeguridad() * 2 * escala;
-                    float esquinaX = x - ListaVuelos.GetDistanciaSeguridad() * escala;
-                    float esquinaY = y - ListaVuelos.GetDistanciaSeguridad() * escala;
+                    // Cada vuelo tiene su propio radio de seguridad según su categoría (Heavy, Medium o Light).
+                    float radioSeguridad = ListaVuelos.GetRadioSeguridad(vuelo);
+                    float diametro = radioSeguridad * 2 * escala;
+                    float esquinaX = x - radioSeguridad * escala;
+                    float esquinaY = y - radioSeguridad * escala;
 
                     using (Pen lapizSeguridad = new Pen(Tema.CirculoSeguridad, 1))
                     {
@@ -223,16 +238,16 @@ namespace SimuladorDeWindowsForm
                             graphics.FillEllipse(brochaConflicto, esquinaX, esquinaY, diametro, diametro);
                         }
                     }
-                    float radioPunto = 3 * escala;
-                    using (Brush brochaPunto = new SolidBrush(color))
-                    {
-                        graphics.FillEllipse(brochaPunto, x - radioPunto, y - radioPunto, radioPunto * 2, radioPunto * 2);
-                    }
+                    // Posición actual: un avión visto desde arriba que apunta en la dirección de su trayectoria.
+                    // El icono también es algo más grande para Heavy y más pequeño para Light.
+                    float tamañoAvion = Math.Max(16, 28 * escala) * (0.6f + 0.4f * vuelo.GetFactorSeguridad());
+                    float rumbo = IconoAvion.Rumbo(new PointF(OrigenX, OrigenY), new PointF(FinalX, FinalY));
+                    IconoAvion.Dibujar(graphics, new PointF(x, y), tamañoAvion, rumbo, color, Tema.EspacioAereo);
 
-                    string textoVuelo = vuelo.GetId() + " | " + vuelo.GetVelocidad().ToString("F0") + " | ";
+                    string textoVuelo = vuelo.GetId() + " (" + vuelo.GetLetraCategoria() + ") | " + vuelo.GetVelocidad().ToString("F0") + " | ";
                     string textoAltitud = "FL" + (vuelo.GetAltitud() / 100).ToString("D3");
-                    float textoX = x + 8;
-                    float textoY = y + 8;
+                    float textoX = x + tamañoAvion / 2 + 4;
+                    float textoY = y + tamañoAvion / 2 - 2;
                     SizeF tamañoTexto = graphics.MeasureString(textoVuelo, this.Font);
                     Color colorAltitud = ListaVuelos.HayConflictoVerticalActual(vuelo) ? Tema.AvisoVertical : Tema.Texto;
                     using (Brush brochaTexto = new SolidBrush(Tema.Texto))
@@ -284,13 +299,11 @@ namespace SimuladorDeWindowsForm
             if (hayConflicto != null)
             {
                 FormConflicto f = new FormConflicto();
-                f.SetListaConflictos(hayConflicto);
+                f.SetListaConflictos(ListaVuelos);
                 f.ShowDialog();
                 ActualizarTimeline();
                 panelEspacioAereo.Invalidate();
             }
-
-
         }
         // Mover solo está activo si la simulación automática no corre y todavía quedan vuelos en el aire.
         private void ActualizarBotonMover()
@@ -300,10 +313,8 @@ namespace SimuladorDeWindowsForm
         // Avanza un ciclo de simulación manualmente y redibuja el panel.
         private void btnMover_Click(object sender, EventArgs e)
         {
-
             ListaVuelos.AvanzarPaso();
             buttonDeshacer.Enabled = ListaVuelos.PuedeDeshacer();
-            enConflicto = ListaVuelos.HayConflictoTiempoReal();
             ActualizarTimeline();
             ActualizarBotonMover();
             panelEspacioAereo.Invalidate();
@@ -314,6 +325,13 @@ namespace SimuladorDeWindowsForm
             if (ListaVuelos == null)
                 return;
 
+            // Escala y márgenes (los mismos que al dibujar): se calculan una sola vez, fuera del bucle.
+            double escala = Math.Min((double)panelEspacioAereo.Width / 800, (double)panelEspacioAereo.Height / 550);
+            double margenX = (panelEspacioAereo.Width - 800 * escala) / 2;
+            double margenY = (panelEspacioAereo.Height - 550 * escala) / 2;
+            // Radio de clic: 15 unidades del espacio aéreo.
+            double radioClic = 15 * escala;
+
             //Se recorre de atrás hacia delante: si dos aviones se solapan, se elige el último dibujado (el que se ve encima).
             for (int i = ListaVuelos.GetNumber() - 1; i >= 0; i--)
             {
@@ -321,20 +339,13 @@ namespace SimuladorDeWindowsForm
                 if (vuelo == null)
                     continue;
 
+                // Centro del avión en el panel.
                 Position posicion = vuelo.GetCurrentPosition();
-
-                // Centro del avión con la misma escala que se usa al dibujar.
-                double escala = Math.Min((double)panelEspacioAereo.Width / 800, (double)panelEspacioAereo.Height / 550);
-                double margenX = (panelEspacioAereo.Width - 800 * escala) / 2;
-                double margenY = (panelEspacioAereo.Height - 550 * escala) / 2;
                 double centroX = margenX + (posicion.GetX() + 6) * escala;
                 double centroY = margenY + (posicion.GetY() + 6) * escala;
 
                 double dx = e.X - centroX;
                 double dy = e.Y - centroY;
-
-                // Radio de clic: 15 unidades del espacio aéreo.
-                double radioClic = 15 * escala;
                 //Se comparan distancias al cuadrado (dx² + dy² <= radio²) para no calcular la raíz cuadrada.
                 if (dx * dx + dy * dy <= radioClic * radioClic)
                 {
@@ -377,14 +388,11 @@ namespace SimuladorDeWindowsForm
             }
             else
             {
-
                 ListaVuelos.AvanzarPaso();
                 buttonDeshacer.Enabled = ListaVuelos.PuedeDeshacer();
-                enConflicto = ListaVuelos.HayConflictoTiempoReal();
                 ActualizarTimeline();
                 panelEspacioAereo.Invalidate();
             }
-
         }
 
         //Abre la tabla con los datos de todos los vuelos.
@@ -430,12 +438,11 @@ namespace SimuladorDeWindowsForm
             if (hayConflicto != null)
             {
                 FormConflicto f = new FormConflicto();
-                f.SetListaConflictos(hayConflicto);
+                f.SetListaConflictos(ListaVuelos);
                 f.ShowDialog();
                 ActualizarTimeline();
                 panelEspacioAereo.Invalidate();
             }
-
         }
 
         //Abre el formulario para cambiar velocidades y, si se aceptan, reinicia la simulación con las nuevas.
@@ -466,13 +473,12 @@ namespace SimuladorDeWindowsForm
                 if (hayConflicto != null)
                 {
                     FormConflicto f1 = new FormConflicto();
-                    f1.SetListaConflictos(hayConflicto);
+                    f1.SetListaConflictos(ListaVuelos);
                     f1.ShowDialog();
                     ActualizarTimeline();
                 }
                 panelEspacioAereo.Invalidate();
             }
-
         }
 
         //Detiene la simulación automática y abre el formulario para guardar los planes de vuelo en un .txt.
@@ -488,7 +494,6 @@ namespace SimuladorDeWindowsForm
             FormNombrarTXT f = new FormNombrarTXT();
             f.SetFlightPlanList(ListaVuelos);
             f.ShowDialog();
-
         }
 
         //Deshace el último paso de la simulación si hay estados anteriores guardados.
@@ -506,17 +511,13 @@ namespace SimuladorDeWindowsForm
             if (ListaVuelos.PuedeDeshacer()) // Comprobar si hay estados anteriores en la pila
             {
                 ListaVuelos.DeshacerPaso();
-                enConflicto = ListaVuelos.HayConflictoTiempoReal();
                 ActualizarTimeline();
                 ActualizarBotonMover();
                 panelEspacioAereo.Invalidate();
                 buttonDeshacer.Enabled = ListaVuelos.PuedeDeshacer(); // Comprueba si quedan más pasos en la pila; si ya no quedan (devuelve false), desactiva el botón Deshacer
             }
         }
-        
 
-
-            
         // Pone la barra de tiempo y su etiqueta al día con el estado de ListaVuelos.
         // Primero se cambia el máximo y después el valor (si no, el valor podría quedar fuera de rango).
         private void ActualizarTimeline()
@@ -544,6 +545,7 @@ namespace SimuladorDeWindowsForm
             timerSimulacion.Interval = 200 / multiplicadorVelocidad;
         }
 
+        // Al mover la barra de tiempo se salta al paso elegido (hacia atrás o hacia delante) y se repinta.
         private void trackBarTimeLine_Scroll(object sender, EventArgs e)
         {
             if (timerSimulacion.Enabled == true)
@@ -556,7 +558,6 @@ namespace SimuladorDeWindowsForm
             ListaVuelos.IrAPaso(trackBarTimeline.Value);
             ActualizarTimeline();
             ActualizarBotonMover();
-            enConflicto = ListaVuelos.HayConflictoTiempoReal();
             buttonDeshacer.Enabled = ListaVuelos.PuedeDeshacer();
             panelEspacioAereo.Invalidate();
         }
@@ -590,7 +591,7 @@ namespace SimuladorDeWindowsForm
                 if (hayConflicto != null)
                 {
                     FormConflicto formularioConflicto = new FormConflicto();
-                    formularioConflicto.SetListaConflictos(hayConflicto);
+                    formularioConflicto.SetListaConflictos(ListaVuelos);
                     formularioConflicto.ShowDialog();
                     ActualizarTimeline();
                 }
@@ -600,6 +601,4 @@ namespace SimuladorDeWindowsForm
         }
     }
 }
-
-
 

@@ -200,6 +200,7 @@ namespace SimuladorDeWindowsForm
             }
         }
 
+        // Intro en la contraseña equivale a pulsar Entrar.
         private void txtContraseña_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.KeyCode == Keys.Enter)

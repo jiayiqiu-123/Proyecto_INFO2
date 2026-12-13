@@ -15,14 +15,12 @@ namespace SimuladorDeWindowsForm
     {
         // Variables donde se guardan los datos introducidos
         FlightPlanList ListaVuelos = new FlightPlanList();
-        FlightPlan vueloprueba1;
-        FlightPlan vueloprueba2;
         float distanciaSeguridad;
         double tiempoCiclo;
 
         string usuarioActual = "";   // usuario con la sesión abierta ("" si no hay ninguno)
 
-
+        // Crea la ventana principal: icono, tamaño inicial, eventos de login y de tema, y colores del tema.
         public Principal()
         {
             InitializeComponent();
@@ -65,7 +63,7 @@ namespace SimuladorDeWindowsForm
         {
             usuarioActual = usuario;
             panelLogin.Visible = false;
-            título_intrucciones.Text = "Hola, " + usuario + ". Así se usa Skylane:";
+            título_intrucciones.Text = "Hola, " + usuario + ". Bienvenido/a a Skylane";
             panelInicio.Visible = true;
             opcionesToolStripMenuItem.Enabled = true;
             cuentaToolStripMenuItem.Text = "Cuenta: " + usuario;
@@ -127,22 +125,16 @@ namespace SimuladorDeWindowsForm
             AplicarTema();
         }
 
+        // Menú Apariencia → Tema claro.
         private void temaClaro_Click(object sender, EventArgs e)
         {
             Tema.Cambiar(TipoTema.Claro);
         }
 
+        // Menú Apariencia → Tema radar (oscuro).
         private void temaRadar_Click(object sender, EventArgs e)
         {
             Tema.Cambiar(TipoTema.Radar);
-        }
-
-        // Abre la ventana para personalizar el estilo de las trayectorias.
-        private void estiloTrayectorias_Click(object sender, EventArgs e)
-        {
-            FormEstiloTrayectoria f = new FormEstiloTrayectoria();
-            f.SetListaVuelos(ListaVuelos);
-            f.ShowDialog();
         }
 
         // Al cambiar el tamaño de la ventana se vuelven a centrar las tarjetas.
@@ -182,9 +174,12 @@ namespace SimuladorDeWindowsForm
             int margen = (int)(28 * f);
             título_intrucciones.Location = new Point(margen, (int)(22 * f));
             intrucciones.Location = new Point(margen, título_intrucciones.Bottom + (int)(12 * f));
-            btnPruebas.Size = new Size((int)(240 * f), (int)(38 * f));
+            btnPruebas.Size = new Size((int)(250 * f), (int)(38 * f));
             btnPruebas.Location = new Point(margen, intrucciones.Bottom + (int)(20 * f));
-            panelInicio.Size = new Size(Math.Max(intrucciones.Right, título_intrucciones.Right) + margen, btnPruebas.Bottom + margen);
+            btnTutorial.Size = btnPruebas.Size;
+            btnTutorial.Location = new Point(btnPruebas.Right + (int)(12 * f), btnPruebas.Top);
+            int anchoContenido = Math.Max(Math.Max(intrucciones.Right, título_intrucciones.Right), btnTutorial.Right);
+            panelInicio.Size = new Size(anchoContenido + margen, btnPruebas.Bottom + margen);
 
             int margenSuperior = fondoAnimado.AltoMarca + 10;   // espacio reservado para el logotipo
             foreach (Control tarjeta in new Control[] { panelLogin, panelInicio })
@@ -196,6 +191,7 @@ namespace SimuladorDeWindowsForm
             fondoAnimado.Invalidate();
         }
 
+        // Menú Opciones → Menu planes de vuelo: abre la ventana para añadir un vuelo a la lista.
         private void menuPlanesDeVuelo_Click(object sender, EventArgs e)
         {
             // Abre el formulario de planes de vuelo de forma modal y actualiza ListaVuelos y sus parámetros si la nueva lista tiene vuelos.
@@ -211,6 +207,7 @@ namespace SimuladorDeWindowsForm
             }
         }
 
+        // Menú Opciones → Parámetros de seguridad: pide la distancia de seguridad y el tiempo de ciclo.
         private void parámetrosDeSeguridad_Click(object sender, EventArgs e)
         {
             //Abre el formulario de parámetros de forma modal y actualiza distanciaSeguridad, tiempoCiclo y ListaVuelos si ambos valores son mayores que 0.
@@ -225,6 +222,7 @@ namespace SimuladorDeWindowsForm
                 MessageBox.Show("Parámetros guardados.");
             }
         }
+        // Menú Opciones → Espacio aéreo: abre la simulación si hay vuelos y parámetros.
         private void espacioAéreo_Click(object sender, EventArgs e)
         {
             // Revisa los datos de la ListaVuelos y abre FormSimulacion de forma modal con dichos datos si están todos correctamente introducidos.
@@ -252,21 +250,26 @@ namespace SimuladorDeWindowsForm
             formulario.SetListaVuelos(ListaVuelos);
             formulario.ShowDialog();
         }
+        // Botón Autocompletar: carga 6 vuelos de prueba con sus parámetros y abre la simulación.
         private void btnPruebas_Click(object sender, EventArgs e)
         {
-            // Botón de pruebas para comprobar que la simulación funciona correctamente con vuelos de prueba. (Con 2 vuelos)
+            // Botón de pruebas: carga 6 vuelos de ejemplo (algunos se cruzan para poder ver conflictos) y abre la simulación.
             ListaVuelos = new FlightPlanList();
-            vueloprueba1 = new FlightPlan("VLG1234", "Vueling", 50, 100, 500, 300, 10);
-            vueloprueba2 = new FlightPlan("IBE1234", "Iberia", 50, 300, 500, 100, 10);
-
-            int resultado = ListaVuelos.AddFlightPlan(vueloprueba1);
-            int resultado2 = ListaVuelos.AddFlightPlan(vueloprueba2);
+            ListaVuelos.AddFlightPlan(new FlightPlan("VLG1234", "Vueling", 50, 100, 500, 300, 10));
+            ListaVuelos.AddFlightPlan(new FlightPlan("IBE1234", "Iberia", 50, 300, 500, 100, 10));
+            ListaVuelos.AddFlightPlan(new FlightPlan("RYR4521", "Ryanair", 80, 500, 720, 430, 12));
+            ListaVuelos.AddFlightPlan(new FlightPlan("AEA2210", "Air Europa", 740, 60, 160, 480, 9));
+            ListaVuelos.AddFlightPlan(new FlightPlan("DLH0880", "Lufthansa", 420, 30, 440, 520, 8));
+            ListaVuelos.AddFlightPlan(new FlightPlan("AFR1650", "Air France", 760, 280, 60, 220, 11));
+            // Categorías variadas para ver los distintos círculos de seguridad.
+            ListaVuelos.GetFlightPlan(1).SetCategoria(CategoriaAvion.Heavy);
+            ListaVuelos.GetFlightPlan(3).SetCategoria(CategoriaAvion.Heavy);
+            ListaVuelos.GetFlightPlan(2).SetCategoria(CategoriaAvion.Light);
 
             distanciaSeguridad = 20;
             tiempoCiclo = 1;
             ListaVuelos.SetDistanciaSeguridad(distanciaSeguridad);
             ListaVuelos.SetTiempoCiclo(tiempoCiclo);
-
 
             FormSimulacion formulario = new FormSimulacion();
             formulario.SetListaVuelos(ListaVuelos);
@@ -288,6 +291,12 @@ namespace SimuladorDeWindowsForm
             {
                 // se obtiene la ruta del fichero seleccionado
                 string rutaFichero = dialogo.FileName;
+                // si el fichero no existe (por ejemplo, se ha escrito a mano un nombre que no existe) se avisa y no se carga nada
+                if (!System.IO.File.Exists(rutaFichero))
+                {
+                    MessageBox.Show("El fichero indicado no existe:\n" + rutaFichero, "Skylane", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
                 // se lee el fichero: CargaDeFichero DEVUELVE una lista nueva con los vuelos (o null si hay algún error)
                 // por eso hay que guardarla en una variable; si no, los vuelos leídos se pierden
                 FlightPlanList listaCargada = ListaVuelos.CargaDeFichero(rutaFichero);
@@ -320,12 +329,36 @@ namespace SimuladorDeWindowsForm
             }
         }
 
+        // Abre el tutorial que explica cómo usar la aplicación.
+        private void btnTutorial_Click(object sender, EventArgs e)
+        {
+            FormTutorial f = new FormTutorial();
+            f.ShowDialog();
+        }
+
+        // Borra todos los vuelos, los parámetros de seguridad y los estilos de trayectoria para empezar desde cero.
+        // (Los vuelos que se introducen o se cargan se añaden a los que ya había; esta opción permite partir de una lista vacía.)
+        private void borrarTodo_Click(object sender, EventArgs e)
+        {
+            DialogResult respuesta = MessageBox.Show(
+                "Se borrarán todos los vuelos, los parámetros de seguridad y el registro de cambios de velocidad.\n\n¿Quieres empezar de cero?",
+                "Skylane", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+            if (respuesta != DialogResult.Yes)
+                return;
+
+            ListaVuelos = new FlightPlanList();
+            distanciaSeguridad = 0;
+            tiempoCiclo = 0;
+            EstilosTrayectoria.Restablecer();
+            MessageBox.Show("Todo borrado. Ya puedes introducir vuelos nuevos.", "Skylane", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        // Menú Opciones → Compañías aéreas: abre la ventana para ver, añadir y borrar compañías.
         private void compañíasAéreasToolStripMenuItem_Click(object sender, EventArgs e)
         {
             // abre la ventana que nos da la opción apra ver, añadir y eliminar las compañías
             FormCompanias f = new FormCompanias();
             f.ShowDialog();
         }
-
     }
 }

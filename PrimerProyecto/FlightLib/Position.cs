@@ -13,6 +13,7 @@ namespace FlightLib
 
         // Constructores
 
+        // Crea una posición. Parámetros: x, y, las coordenadas.
         public Position(double x, double y)
         {
             this.x = x;
@@ -24,6 +25,7 @@ namespace FlightLib
         // getter del atributo x
         { return x; }
 
+        // Devuelve la coordenada Y.
         public double GetY()
         // getter del atributo y
         { return y; }

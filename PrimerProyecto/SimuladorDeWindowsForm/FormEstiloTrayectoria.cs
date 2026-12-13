@@ -159,6 +159,7 @@ namespace SimuladorDeWindowsForm
             lblEstado.ForeColor = Tema.Acento;
         }
 
+        // Cierra la ventana (los estilos aplicados ya están guardados).
         private void btnCerrar_Click(object sender, EventArgs e)
         {
             Close();
@@ -201,12 +202,11 @@ namespace SimuladorDeWindowsForm
 
                 // Posición del avión a mitad de camino, con su etiqueta.
                 PointF avion = new PointF(origen.X + (destino.X - origen.X) * 0.55f, origen.Y + (destino.Y - origen.Y) * 0.55f);
-                using (Brush punto = new SolidBrush(color))
+                IconoAvion.Dibujar(g, avion, 22, IconoAvion.Rumbo(origen, destino), color, Tema.EspacioAereo);
                 using (Brush texto = new SolidBrush(Tema.Texto))
                 {
-                    g.FillEllipse(punto, avion.X - 5, avion.Y - 5, 10, 10);
                     string etiqueta = lineas == 1 ? nombre : nombre + " " + (i + 1);
-                    g.DrawString(etiqueta, Tema.FuenteEtiquetaVuelo, texto, avion.X + 9, avion.Y + 4);
+                    g.DrawString(etiqueta, Tema.FuenteEtiquetaVuelo, texto, avion.X + 12, avion.Y + 6);
                 }
             }
         }

@@ -7,10 +7,18 @@ using System.Drawing;
 
 namespace FlightLib
 {
+    // Categoría del avión según su tamaño (estela turbulenta). Cuanto más grande es el avión,
+    // más peligrosa es su estela y mayor tiene que ser su distancia de seguridad.
+    public enum CategoriaAvion
+    {
+        Light,
+        Medium,
+        Heavy
+    }
+
     public class FlightPlan
 
     {
-
         string id;
         string company;
         Position initialPosition;
@@ -20,13 +28,13 @@ namespace FlightLib
         double velocidadoriginal;
         int altitud = 32000;
         int altitudOriginal = 32000;
+        CategoriaAvion categoria = CategoriaAvion.Medium;   // por defecto, avión mediano (factor 1)
         Color color;
         static readonly Random generadorAleatorio = new Random();
 
         // CONSTRUCTORES 
         public FlightPlan(string id, string company, double cpx, double cpy, double fpx, double fpy, double velocidad)
         {
-
             this.id = id;
             this.company = company;
             this.initialPosition = new Position(cpx, cpy);
@@ -41,49 +49,106 @@ namespace FlightLib
         public string GetId()
         { return id; }
 
+        // Devuelve el nombre de la compañía del vuelo.
         public string GetCompany()
         { return company; }
 
+        // Devuelve la posición de origen del vuelo.
         public Position GetInitialPosition()
         { return initialPosition; }
 
+        // Devuelve la posición actual del vuelo.
         public Position GetCurrentPosition()
         { return currentPosition; }
 
+        // Devuelve la posición de destino del vuelo.
         public Position GetFinalPosition()
         { return finalPosition; }
 
+        // Devuelve la velocidad con la que se creó el vuelo (la que recupera "Reiniciar").
         public double GetVelocidadOriginal()
         { return velocidadoriginal; }
 
+        // Devuelve la velocidad actual del vuelo.
         public double GetVelocidad()
         { return velocidad; }
 
+        // Devuelve la altitud actual del vuelo, en pies.
         public int GetAltitud()
         { return altitud; }
 
+        // Devuelve el color asignado al vuelo (Color.Empty si todavía no tiene).
         public Color GetColor()
         { return color; }
 
+        // Devuelve la categoría del avión (Heavy, Medium o Light).
+        public CategoriaAvion GetCategoria()
+        { return categoria; }
+
+        // Devuelve por cuánto se multiplica la distancia de seguridad general para este avión:
+        // Heavy 1.5 (más grande y peligroso), Medium 1 (igual que la general) y Light 0.75 (más pequeño).
+        public float GetFactorSeguridad()
+        {
+            if (categoria == CategoriaAvion.Heavy)
+                return 1.5f;
+            if (categoria == CategoriaAvion.Light)
+                return 0.75f;
+            return 1f;
+        }
+
+        // Letra con la que se guarda la categoría en los ficheros: H, M o L.
+        public string GetLetraCategoria()
+        {
+            if (categoria == CategoriaAvion.Heavy)
+                return "H";
+            if (categoria == CategoriaAvion.Light)
+                return "L";
+            return "M";
+        }
 
         // SETTERS
 
+        // Cambia el identificador del vuelo. Parámetro: id, el nuevo identificador.
         public void SetId(string id)
         { this.id = id; }
 
+        // Cambia la compañía del vuelo. Parámetro: company, el nombre de la compañía.
         public void SetCompany(string company)
         { this.company = company; }
 
+        // Cambia la posición actual del vuelo. Parámetro: currentPosition, la nueva posición.
         public void SetCurrentPosition(Position currentPosition)
         { this.currentPosition = currentPosition; }
 
+        // Cambia el destino del vuelo. Parámetro: finalPosition, la nueva posición de destino.
         public void SetFinalPosition(Position finalPosition)
         { this.finalPosition = finalPosition; }
 
+        // Cambia la velocidad actual del vuelo. Parámetro: velocidad, la nueva velocidad.
         public void SetVelocidad(double velocidad)
         // Setter del atributo velocidad
         // es de tipo void porque no devuelve nada
         { this.velocidad = velocidad; }
+
+        // Cambia la categoría del avión. Parámetro: categoria, Heavy, Medium o Light.
+        public void SetCategoria(CategoriaAvion categoria)
+        { this.categoria = categoria; }
+
+        // Cambia la categoría a partir de su letra (H, M o L, en mayúscula o minúscula).
+        // Devuelve true si la letra es válida y false si no lo es (en ese caso no cambia nada).
+        public bool SetCategoriaDesdeLetra(string letra)
+        {
+            string l = letra.Trim().ToUpper();
+            if (l == "H")
+                categoria = CategoriaAvion.Heavy;
+            else if (l == "M")
+                categoria = CategoriaAvion.Medium;
+            else if (l == "L")
+                categoria = CategoriaAvion.Light;
+            else
+                return false;
+            return true;
+        }
 
         // Cambia la altitud actual del vuelo.
         public void SetAltitud(int altitud)
@@ -103,6 +168,7 @@ namespace FlightLib
             this.altitud = altitudOriginal;
         }
 
+        // Asigna al vuelo un color aleatorio, solo si todavía no tiene ninguno. No devuelve nada.
         public void SetRandomColor()
         {
             if (this.color == Color.Empty)
@@ -114,11 +180,9 @@ namespace FlightLib
 
                 this.color = color;
             }
-
         }
 
         // METODOS (funciones)
-
 
         // Mueve el vuelo en línea recta hacia su destino durante el tiempo indicado como parámetro.
         // Si llega o se pasa del destino, se queda exactamente en el destino.
@@ -182,7 +246,6 @@ namespace FlightLib
             return twoPlansDistance;
         }
 
-
         // escribe en consola los datos del plan de vuelo
         public void EscribeConsola()
         {
@@ -211,6 +274,7 @@ namespace FlightLib
             copia.SetVelocidad(this.velocidad);
             copia.SetAltitud(this.altitud);
             copia.SetAltitudOriginal(this.altitudOriginal);
+            copia.SetCategoria(this.categoria);
             copia.SetCurrentPosition(this.currentPosition.Clonar());
             copia.color = this.color;
             return copia;

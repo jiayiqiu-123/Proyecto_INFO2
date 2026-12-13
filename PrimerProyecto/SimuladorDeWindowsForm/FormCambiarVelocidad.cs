@@ -36,9 +36,15 @@ namespace SimuladorDeWindowsForm
             return CambiosAceptados;
         }
 
+        // Crea la ventana con el tema y el icono de la aplicación.
         public FormCambiarVelocidad()
         {
             InitializeComponent();
+
+            // Apariencia común de Skylane: colores del tema activo e icono de la aplicación.
+            btnAceptar.Tag = "principal";   // botón de la acción principal, con el color de acento
+            Tema.Aplicar(this);
+            this.Icon = LogoApp.Icono();
         }
 
         // Cierra el formulario sin cambiar ninguna velocidad.
@@ -118,11 +124,10 @@ namespace SimuladorDeWindowsForm
                     }
                 }
 
+                // Solo se cambia la altitud actual: la original se conserva para que "Reiniciar" la recupere
+                // (igual que pasa con la velocidad).
                 for (int i = 0; i < ListaVuelos.GetNumber(); i++)
-                {
                     ListaVuelos.GetFlightPlan(i).SetAltitud(nuevasAltitudes[i]);
-                    ListaVuelos.GetFlightPlan(i).SetAltitudOriginal(nuevasAltitudes[i]);
-                }
 
                 CambiosAceptados = true;
                 this.Close();
@@ -156,6 +161,10 @@ namespace SimuladorDeWindowsForm
             catch (FormatException)
             {
                 MessageBox.Show("Error: has puesto letras o un formato incorrecto. Pon solo números.");
+            }
+            catch (OverflowException)
+            {
+                MessageBox.Show("Error: el número es demasiado grande.");
             }
         }
     }
