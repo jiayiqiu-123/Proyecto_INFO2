@@ -35,6 +35,7 @@
             this.parámetrosDeSeguridadToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.espacioAéreoToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.cargarPlanesDeVueloDesdeFicheroToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.compañíasAéreasToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.aparienciaToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.temaClaroToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.temaRadarToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -76,7 +77,8 @@
             this.menuPlanesDeVuelo,
             this.parámetrosDeSeguridadToolStripMenuItem,
             this.espacioAéreoToolStripMenuItem,
-            this.cargarPlanesDeVueloDesdeFicheroToolStripMenuItem});
+            this.cargarPlanesDeVueloDesdeFicheroToolStripMenuItem,
+            this.compañíasAéreasToolStripMenuItem});
             this.opcionesToolStripMenuItem.Name = "opcionesToolStripMenuItem";
             this.opcionesToolStripMenuItem.Size = new System.Drawing.Size(107, 32);
             this.opcionesToolStripMenuItem.Text = "Opciones";
@@ -108,6 +110,13 @@
             this.cargarPlanesDeVueloDesdeFicheroToolStripMenuItem.Size = new System.Drawing.Size(386, 34);
             this.cargarPlanesDeVueloDesdeFicheroToolStripMenuItem.Text = "Cargar simulación desde fichero";
             this.cargarPlanesDeVueloDesdeFicheroToolStripMenuItem.Click += new System.EventHandler(this.cargarPlanesDeVueloDesdeFichero_Click);
+            //
+            // compañíasAéreasToolStripMenuItem
+            //
+            this.compañíasAéreasToolStripMenuItem.Name = "compañíasAéreasToolStripMenuItem";
+            this.compañíasAéreasToolStripMenuItem.Size = new System.Drawing.Size(386, 34);
+            this.compañíasAéreasToolStripMenuItem.Text = "Compañías aéreas";
+            this.compañíasAéreasToolStripMenuItem.Click += new System.EventHandler(this.compañíasAéreasToolStripMenuItem_Click);
             //
             // aparienciaToolStripMenuItem
             //
@@ -274,6 +283,7 @@
         private System.Windows.Forms.ToolStripMenuItem cargarPlanesDeVueloDesdeFicheroToolStripMenuItem;
         private System.Windows.Forms.Label intrucciones;
         private System.Windows.Forms.Label título_intrucciones;
+        private System.Windows.Forms.ToolStripMenuItem compañíasAéreasToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem aparienciaToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem temaClaroToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem temaRadarToolStripMenuItem;

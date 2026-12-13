@@ -14,6 +14,7 @@ namespace SimuladorDeWindowsForm
     public partial class FormInformacionAvion : Form
     {
         FlightPlan vuelo;
+        Gestion mi_base = new Gestion();
         public FormInformacionAvion()
         {
             InitializeComponent();
@@ -33,9 +34,24 @@ namespace SimuladorDeWindowsForm
             Position posicionActual = vuelo.GetCurrentPosition();
             Position posicionDestino = vuelo.GetFinalPosition();
 
+            // buscamos la compañía en la base de datos para sacar su teléfono y email para luego ponerlo en infomación
+            string telefono = "No registrada";
+            string email = "No registrada";
+            mi_base.Iniciar();
+            DataTable compania = mi_base.BuscarCompania(vuelo.GetCompany());
+            if (compania.Rows.Count > 0)
+            {
+                // fila 0 = la compañía encontrada
+                telefono = compania.Rows[0]["telefono"].ToString();
+                email = compania.Rows[0]["email"].ToString();
+            }
+            mi_base.Cerrar();
+
             lblInformacion.Text =
                 "Identificador: " + vuelo.GetId() + "\n" +
                 "Compañía: " + vuelo.GetCompany() + "\n" +
+                "Teléfono: " + telefono + "\n" +
+                "Email: " + email + "\n" +
                 "Velocidad: " + vuelo.GetVelocidad().ToString("F2") + "\n" +
                 "Altitud: FL" + (vuelo.GetAltitud() / 100).ToString("D3") + "\n" +
                 "Posición actual: (" + posicionActual.GetX().ToString("F2") + ", " + posicionActual.GetY().ToString("F2") + ")\n" +

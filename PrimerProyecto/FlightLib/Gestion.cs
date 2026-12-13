@@ -16,9 +16,16 @@ namespace FlightLib
         //abre la conexión con la base de datos (hay que llamarlo antes de usar cualquier otro método)
         public void Iniciar()
         {
+            //ruta desde bin\Debug hasta el fichero de la base de datos
             string dataSource = "Data Source=..\\..\\..\\BaseDatos\\proyecto.db";
+            //se crea el conector con esa ruta
             cnx = new SQLiteConnection(dataSource);
+            //se abre la conexión
             cnx.Open();
+            // crea la tabla de compañías nueva (si no está existiendo ya)
+            string sqlTablaCompanias = "CREATE TABLE IF NOT EXISTS companias (nombre varchar PRIMARY KEY, telefono varchar, email varchar)";
+            SQLiteCommand comandoTablaCompanias = new SQLiteCommand(sqlTablaCompanias, cnx);
+            comandoTablaCompanias.ExecuteNonQuery();
         }
 
         //cierra la conexión con la base de datos
@@ -36,10 +43,15 @@ namespace FlightLib
         //(0 filas si no existe, 1 fila si existe)
         public DataTable buscarUsuario(string username)
         {
+            //tabla donde se guardará el resultado de la consulta
             DataTable dt = new DataTable();
+            //consulta SQL: selecciona el usuario con ese username
             string sql = "SELECT * FROM usuarios WHERE username='" + username + "'";
+            //el adaptador ejecuta la consulta sobre la conexión abierta
             SQLiteDataAdapter adp = new SQLiteDataAdapter(sql, cnx);
+            //se rellena la tabla con el resultado
             adp.Fill(dt);
+            //se devuelve la tabla
             return dt;
         }
 
@@ -47,15 +59,20 @@ namespace FlightLib
         public int nuevoUsuario(string username, string password)
         {
             DataTable consulta = buscarUsuario(username);
+            //si la consulta devuelve alguna fila, el usuario ya existe
             if (consulta.Rows.Count > 0)
             {
                 return -1;
             }
 
+            //consulta SQL para insertar el usuario nuevo
             string sql = "INSERT INTO usuarios VALUES ('" + username + "', '" + password + "')";
+            //comando que ejecutará la operación sobre la base de datos
             SQLiteCommand command = new SQLiteCommand(sql, cnx);
+            //se ejecuta y se guarda cuántas filas se han modificado
             int affectedRows = command.ExecuteNonQuery();
 
+            //si se ha insertado una fila, todo ha ido bien
             if (affectedRows == 1)
                 return 0;
             else
@@ -68,14 +85,18 @@ namespace FlightLib
 
             DataTable consulta = buscarUsuario(username);
 
+            //si no hay ninguna fila, el usuario no existe
             if (consulta.Rows.Count == 0)
                 return -1;
 
+            //la contraseña guardada está en la fila 0, columna 1
             string guardada = consulta.Rows[0][1].ToString();
 
+            //se compara la contraseña guardada con la escrita
             if (guardada == password)
             {
 
+                //login correcto: se guarda quién ha entrado
                 usuarioActual = username;
                 return 0;
             }
@@ -89,17 +110,76 @@ namespace FlightLib
         public int registrarUsuario(string username, string password)
         {
 
+            //el usuario no puede estar vacío
             if (username == "")
                 return -1;
 
+            //la contraseña no puede estar vacía
             if (password == "")
                 return -2;
 
+            //se intenta añadir el usuario a la base de datos
             int r = nuevoUsuario(username, password);
             if (r == 0)
                 return 0;
             else
                 return -3;
         }
+
+        // devolver la tabla con todas las compañías (nombre, teléfono, email)
+        public DataTable GetCompanias()
+        {
+            // tabla donde se guardará el resultado de lo que consultemos
+            DataTable dt = new DataTable();
+            string sql = "SELECT * FROM companias";
+            SQLiteDataAdapter adp = new SQLiteDataAdapter(sql, cnx);
+            adp.Fill(dt);
+            return dt;
+        }
+
+        // buscar una compañía por su nombre y se devuelve una tabla con el resultado (0 filas si no existe, 1 fila si existe)
+        public DataTable BuscarCompania(string nombre)
+        {
+            DataTable dt = new DataTable();
+            string sql = "SELECT * FROM companias WHERE nombre='" + nombre + "'";
+            SQLiteDataAdapter adp = new SQLiteDataAdapter(sql, cnx);
+            adp.Fill(dt);
+            return dt;
+        }
+
+        // añadimos una compañía nueva (devuelve 0 si la añade, -1 si ya existe una del mismo nombre y -2 si no se puede crear)
+        public int AnadirCompania(string nombre, string telefono, string email)
+        {
+            // para comprobar de base que NO se puede añadir una compañía con alguno de los datos vacíos
+            if (nombre == "" || telefono == "" || email == "")
+                return -2;
+
+            // como el nombre es PRIMARY KEY, si ya existe una compañía con ese nombre no podemos añadir otra con el mismo
+            DataTable consulta = BuscarCompania(nombre);
+            // si la consulta devuelve alguna fila (que la fila no sea 0 por la condición que hemos dado antes)
+            if (consulta.Rows.Count > 0)
+            {
+                return -1;
+            }
+            string sql = "INSERT INTO companias VALUES ('" + nombre + "', '" + telefono + "', '" + email + "')";
+            SQLiteCommand command = new SQLiteCommand(sql, cnx);
+            command.ExecuteNonQuery();
+            return 0;
+        }
+
+        // eliminar una compañía con el nombre dado (devuelve 0 si la borra, -1 si no existía de antemano)
+        public int EliminarCompania(string nombre)
+        {
+            string sql = "DELETE FROM companias WHERE nombre='" + nombre + "'";
+            SQLiteCommand command = new SQLiteCommand(sql, cnx);
+            int filasborradas = command.ExecuteNonQuery();
+            if (filasborradas == 1)
+                return 0;
+            else
+                return -1;
+
+        }
+
     }
+
 }

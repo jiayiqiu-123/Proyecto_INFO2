@@ -20,7 +20,6 @@ namespace SimuladorDeWindowsForm
         float distanciaSeguridad;
         double tiempoCiclo;
 
-
         string usuarioActual = "";   // usuario con la sesión abierta ("" si no hay ninguno)
 
 
@@ -277,25 +276,35 @@ namespace SimuladorDeWindowsForm
         // Abre un cuadro de diálogo para seleccionar un fichero de vuelos, lo carga en ListaVuelos y actualiza distanciaSeguridad y tiempoCiclo si los datos son válidos.
         private void cargarPlanesDeVueloDesdeFichero_Click(object sender, EventArgs e)
         {
+            // para abrir el explorador de archivos y seleccionar el fichero
             OpenFileDialog dialogo = new OpenFileDialog();
+            // título de la ventana
             dialogo.Title = "Selecciona el fichero de estado de simulación";
+            // tipos de fichero que se pueden elegir (texto a mostrar | filtro)
             dialogo.Filter = "Ficheros de texto (*.txt)|*.txt|Todos los ficheros (*.*)|*.*";
 
+            // se muestra el explorador y se comprueba si ha pulsado "Abrir" (no "Cancelar")
             if (dialogo.ShowDialog() == DialogResult.OK)
             {
+                // se obtiene la ruta del fichero seleccionado
                 string rutaFichero = dialogo.FileName;
+                // se lee el fichero: CargaDeFichero DEVUELVE una lista nueva con los vuelos (o null si hay algún error)
+                // por eso hay que guardarla en una variable; si no, los vuelos leídos se pierden
                 FlightPlanList listaCargada = ListaVuelos.CargaDeFichero(rutaFichero);
 
+                // null = el fichero está mal escrito o no se ha podido leer
                 if (listaCargada==null)
                 {
                     MessageBox.Show("No se ha podido cargar el fichero. Compruebe que el formato y información sea el correcto");
                 }
                 else if (listaCargada.GetNumber() == 0)
                 {
+                    // el fichero se abre pero no tiene ningún vuelo
                     MessageBox.Show("El fichero está vacío.");
                 }
                 else
                 {
+                    // la lista cargada pasa a ser la lista de vuelos del programa
                     ListaVuelos = listaCargada;
                     // Los parámetros del fichero tienen prioridad; si no los trae, se mantienen los ya configurados.
                     if (ListaVuelos.GetDistanciaSeguridad() > 0)
@@ -310,5 +319,13 @@ namespace SimuladorDeWindowsForm
                 }
             }
         }
+
+        private void compañíasAéreasToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            // abre la ventana que nos da la opción apra ver, añadir y eliminar las compañías
+            FormCompanias f = new FormCompanias();
+            f.ShowDialog();
+        }
+
     }
 }

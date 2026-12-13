@@ -16,6 +16,22 @@ namespace FlightLib
         float distanciaSeguridad = 0;
         double tiempoCiclo;
 
+        // lista con todos los cambios de velocidad que se han hecho
+        List<CambioVelocidad> cambiosVelocidad = new List<CambioVelocidad>();
+
+        // apunta en la lista un cambio de velocidad
+        public void AnadirCambioVelocidad(FlightPlan vuelo, double velocidadNueva)
+        {
+            CambioVelocidad cambio = new CambioVelocidad(vuelo.GetId(), vuelo.GetCompany(), vuelo.GetVelocidad(), velocidadNueva);
+            cambiosVelocidad.Add(cambio);
+        }
+
+        // return de la lista
+        public List<CambioVelocidad> GetCambiosVelocidad()
+        {
+            return cambiosVelocidad;
+        }
+
         // GETTERS
         public int GetNumber()
         {
@@ -140,6 +156,30 @@ namespace FlightLib
             return false;
         }
 
+        // Devuelve true si el vuelo está AHORA dentro de la distancia de seguridad de otro vuelo (a la misma altitud) --> esto para arreglar el problema de los circulos rojos no se mantengan 
+        public bool HayConflictoActualMismaAltitud(FlightPlan vuelo)
+        {
+            for (int i = 0; i < number; i++)
+            {
+                FlightPlan otroVuelo = vector[i];
+                // para ver que no se esté comparando el mismo vuelo consigo mismo
+                if (otroVuelo != vuelo)
+                { 
+                    if (vuelo.GetAltitud() == otroVuelo.GetAltitud())
+                    {
+                        double distancia = vuelo.Distance(otroVuelo);
+                        if (distancia <= distanciaSeguridad * 2)
+                        {
+                            return true;
+                        }
+                    }
+                }
+
+            }
+            return false;
+
+        }
+
         // Recibe un vuelo y devuelve rojo si comparte altitud, amarillo si el conflicto es a otra altitud o vacío si no hay conflicto.
         public Color GetColorAvisoConflicto(FlightPlan vuelo)
         {
@@ -166,6 +206,7 @@ namespace FlightLib
 
         private bool HayConflictoPrevisto(FlightPlan vuelo1, FlightPlan vuelo2)
         {
+            // Posiciones iniciales y finales
             double xI1 = vuelo1.GetInitialPosition().GetX();
             double yI1 = vuelo1.GetInitialPosition().GetY();
             double deltaX1 = vuelo1.GetFinalPosition().GetX() - xI1;
@@ -183,14 +224,17 @@ namespace FlightLib
             if (longitud1 == 0 || longitud2 == 0 || velocidad1 <= 0 || velocidad2 <= 0)
                 return false;
 
+            // Componentes de la velocidad
             double velocidadX1 = deltaX1 / longitud1 * velocidad1;
             double velocidadY1 = deltaY1 / longitud1 * velocidad1;
             double velocidadX2 = deltaX2 / longitud2 * velocidad2;
             double velocidadY2 = deltaY2 / longitud2 * velocidad2;
+            // Diferencia inicial de posiciones y de velocidades
             double deltaXi = xI1 - xI2;
             double deltaYi = yI1 - yI2;
             double deltaVx = velocidadX1 - velocidadX2;
             double deltaVy = velocidadY1 - velocidadY2;
+            // Instante de distancia mínima: t = -(deltaXi*deltaVx + deltaYi*deltaVy) / (deltaVx² + deltaVy²)
             double arriba = deltaXi * deltaVx + deltaYi * deltaVy;
             double abajo = deltaVx * deltaVx + deltaVy * deltaVy;
             double tDistMin;
@@ -205,6 +249,7 @@ namespace FlightLib
             if (tDistMin > tMax)
                 tDistMin = tMax;
 
+            // Posiciones en ese instante
             double distX = (xI1 + velocidadX1 * tDistMin) - (xI2 + velocidadX2 * tDistMin);
             double distY = (yI1 + velocidadY1 * tDistMin) - (yI2 + velocidadY2 * tDistMin);
             double distanciaMinima = Math.Sqrt(distX * distX + distY * distY);
@@ -307,7 +352,10 @@ namespace FlightLib
             for (int i = 0; i < number; i++)
             {
                 if (duplicarVelocidad[i])
+                {
+                    AnadirCambioVelocidad(vector[i], vector[i].GetVelocidad() * 2);
                     vector[i].SetVelocidad(vector[i].GetVelocidad() * 2);
+                }
             }
         }
 
@@ -320,8 +368,10 @@ namespace FlightLib
         // Se guarda la posición ACTUAL y la altitud actual para continuar la simulación al cargarla.
         public void GuardarEnArchivo(string ruta)
         {
+            //abrimos el fichero para escribir en él
             StreamWriter w = new StreamWriter(ruta);
             // InvariantCulture: los decimales se escriben siempre con punto, sin depender de la configuración regional
+            // primeras líneas: los parámetros de seguridad, cada uno con su título
             w.WriteLine("DISTANCIA " + distanciaSeguridad.ToString(CultureInfo.InvariantCulture));
             w.WriteLine("CICLO " + tiempoCiclo.ToString(CultureInfo.InvariantCulture));
 
@@ -342,6 +392,7 @@ namespace FlightLib
 
                 w.WriteLine(linea);
             }
+            // siempre cerrar el fichero, si no lo escrito no puede guardarse correctamente
             w.Close();
         }
 
@@ -357,46 +408,58 @@ namespace FlightLib
         // Los archivos antiguos sin altitud se cargan con FL320.
         public FlightPlanList CargaDeFichero(string ruta)
         {
+            // lista donde se guardarán los vuelos leídos del fichero
             FlightPlanList listaFichero = new FlightPlanList();
+            // el StreamReader se declara fuera del try (vacío) para poder cerrarlo en los catch
             StreamReader r = null;
 
             try
             {
+                // abrimos el fichero para lectura, si no existe o hay algún error se lanza una excepción y se va al catch
                 r = new StreamReader(ruta);
+                // lee primera línea
                 string linea = r.ReadLine();
 
+                // mientras queden líneas
                 while (linea != null)
                 {
+                    // partimos la línea por los espacios: cada trozo es un dato
                     string[] trozos = linea.Split(' ');
 
                     if (trozos[0] == "DISTANCIA")
                     {
+                        // la línea de distancia tiene que tener 2 datos: DISTANCIA y el número
                         if (trozos.Length != 2)
                         {
                             r.Close();
                             return null;
                         }
+                        // línea de la distancia de seguridad (solo en simulaciones guardadas)
                         listaFichero.SetDistanciaSeguridad(Convert.ToSingle(trozos[1], CultureInfo.InvariantCulture));
                     }
 
                     else if (trozos[0] == "CICLO")
                     {
+                        // la línea de ciclo tiene que tener 2 datos: CICLO y el número
                         if (trozos.Length != 2)
                         {
                             r.Close();
                             return null;
                         }
+                        // línea del tiempo de ciclo (solo en simulaciones guardadas)
                         listaFichero.SetTiempoCiclo(Convert.ToDouble(trozos[1], CultureInfo.InvariantCulture));
                     }
 
                     else
                     {
+                        // una línea de vuelo tiene 7 datos, u 8 si también trae la altitud
                         if (trozos.Length != 7 && trozos.Length != 8)
                         {
                             r.Close();
                             return null;
                         }
 
+                        // línea de vuelo normal
                         string id = trozos[0];
                         string company = trozos[1];
                         double posicionX = Convert.ToDouble(trozos[2], CultureInfo.InvariantCulture);
@@ -405,7 +468,10 @@ namespace FlightLib
                         double destinoY = Convert.ToDouble(trozos[5], CultureInfo.InvariantCulture);
                         double velocidad = Convert.ToDouble(trozos[6], CultureInfo.InvariantCulture);
 
+                        // creamos un nuevo FlightPlan con los datos leídos del fichero y lo añadimos a la lista de vuelos
                         FlightPlan vuelo = new FlightPlan(id, company, posicionX, posicionY, destinoX, destinoY, velocidad);
+                        // si la línea trae altitud (8º dato), se comprueba que sea un nivel válido:
+                        // de 23000 a 39000 pies, de 1000 en 1000 (FL230, FL240... FL390)
                         if (trozos.Length == 8)
                         {
                             int altitud = Convert.ToInt32(trozos[7], CultureInfo.InvariantCulture);
@@ -414,13 +480,13 @@ namespace FlightLib
                                 r.Close();
                                 return null;
                             }
-                                vuelo.SetAltitud(altitud);
-                                vuelo.SetAltitudOriginal(altitud);
-                            }
+                            vuelo.SetAltitud(altitud);
+                            vuelo.SetAltitudOriginal(altitud);
+                        }
 
-                            int resultado = listaFichero.AddFlightPlan(vuelo);
+                        int resultado = listaFichero.AddFlightPlan(vuelo);
 
-                        // -1 significa que la lista está llena
+                        // si el resultado es -1, significa que la lista está llena y no se pueden añadir más vuelos
                         if (resultado == -1)
                         {
                             r.Close();
@@ -428,14 +494,17 @@ namespace FlightLib
                         }
                     }
 
+                    // leemos la siguiente línea
                     linea = r.ReadLine();
                 }
 
+                // cerramos el fichero y devolvemos la lista llena
                 r.Close();
                 return listaFichero;
             }
             catch (FormatException)
             {
+                // algún número del fichero tiene letras en vez de números
                 r.Close();
                 return null;
             }

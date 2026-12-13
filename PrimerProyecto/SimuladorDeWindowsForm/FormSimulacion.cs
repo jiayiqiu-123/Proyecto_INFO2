@@ -215,7 +215,7 @@ namespace SimuladorDeWindowsForm
                         graphics.DrawEllipse(lapizSeguridad, esquinaX, esquinaY, diametro, diametro);
                     }
 
-                    if (enConflicto && colorAviso == Color.Red)
+                    if(ListaVuelos.HayConflictoActualMismaAltitud(vuelo))
                     {
                         // Relleno semitransparente: se ve la alarma sin tapar lo que hay debajo.
                         using (Brush brochaConflicto = new SolidBrush(Color.FromArgb(120, Color.OrangeRed)))

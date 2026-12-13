@@ -81,6 +81,8 @@ namespace FlightLib
         { this.finalPosition = finalPosition; }
 
         public void SetVelocidad(double velocidad)
+        // Setter del atributo velocidad
+        // es de tipo void porque no devuelve nada
         { this.velocidad = velocidad; }
 
         // Cambia la altitud actual del vuelo.
@@ -122,23 +124,29 @@ namespace FlightLib
         // Si llega o se pasa del destino, se queda exactamente en el destino.
         public void Mover(double tiempo)
         {
+            // Distancia que recorre el avión durante el tiempo indicado
             double distancia = tiempo * velocidad;
 
+            // Vector desde la posición actual hasta el destino
             double dx = finalPosition.GetX() - currentPosition.GetX();
             double dy = finalPosition.GetY() - currentPosition.GetY();
 
+            // Longitud de la trayectoria que falta
             double longitud = Math.Sqrt(dx * dx + dy * dy);
             if (longitud == 0)
                 return;
 
+            // Dirección de la trayectoria
             double direccionX = dx / longitud;
             double direccionY = dy / longitud;
 
+            // Nueva posición según la ecuación del movimiento
             double x = currentPosition.GetX() + distancia * direccionX;
             double y = currentPosition.GetY() + distancia * direccionY;
 
             Position nuevaPosicion = new Position(x, y);
 
+            // Si llega o se pasa del destino, lo dejamos exactamente en el destino
             if (currentPosition.Distancia(nuevaPosicion) >= longitud)
                 nuevaPosicion = finalPosition;
             currentPosition = nuevaPosicion;
@@ -170,6 +178,7 @@ namespace FlightLib
         public double Distance(FlightPlan plan)
         {
             double twoPlansDistance = this.currentPosition.Distancia(plan.currentPosition);
+            // este método lo que hace es coger la currentposition y hacer la distancia respecto a otro plan de vuelo "plan" que será un parámetro que le daremos
             return twoPlansDistance;
         }
 
@@ -182,6 +191,7 @@ namespace FlightLib
             Console.WriteLine("Velocidad: {0:F2}", velocidad);
             Console.WriteLine("Posición actual: ({0:F2},{1:F2})", currentPosition.GetX(), currentPosition.GetY());
             if (this.HasArrived())
+                // se encarga de avisar si hemos llegado a nuestro destino
                 Console.WriteLine("Hemos llegado a nuestro destino");
             Console.WriteLine("******************************");
         }

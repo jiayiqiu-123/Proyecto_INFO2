@@ -21,9 +21,11 @@ namespace FlightLib
 
         // Getters
         public double GetX()
+        // getter del atributo x
         { return x; }
 
         public double GetY()
+        // getter del atributo y
         { return y; }
 
         // retorna la distancia entre los dos Postion
