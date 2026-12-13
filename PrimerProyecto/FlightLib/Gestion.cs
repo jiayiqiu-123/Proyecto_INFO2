@@ -184,5 +184,23 @@ namespace FlightLib
             else
                 return -1;
         }
+
+        // modificar los datos de una compañía (el telefono o mail) de una compañía que ya existe (el nombre no porque es PRIMARY KEY)
+        // (return 0 si la modifica, -1 si no extistia antes, -2 si algún dato es vacío)
+        public int ModificarCompania(string nombre, string telefono, string email)
+        {
+            if (nombre == "" || telefono == "" || email == "")
+            {
+                return -2;
+            }
+
+            string sql = "UPDATE companias SET telefono='" + telefono + "', email='" + email + "' WHERE nombre='" + nombre + "'";
+            SQLiteCommand command = new SQLiteCommand(sql, cnx);
+            int filasModificadas = command.ExecuteNonQuery();
+            if (filasModificadas == 1)
+                return 0;
+            else
+                return -1;
+        }
     }
 }

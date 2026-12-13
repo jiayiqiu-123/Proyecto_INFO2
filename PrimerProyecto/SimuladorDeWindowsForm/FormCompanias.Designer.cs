@@ -37,6 +37,7 @@
             this.txtEmail = new System.Windows.Forms.TextBox();
             this.btnAnadir = new System.Windows.Forms.Button();
             this.btnEliminar = new System.Windows.Forms.Button();
+            this.btnModificar = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.dgvCompanias)).BeginInit();
             this.SuspendLayout();
             // 
@@ -54,6 +55,7 @@
             this.dgvCompanias.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvCompanias.Size = new System.Drawing.Size(974, 195);
             this.dgvCompanias.TabIndex = 0;
+            this.dgvCompanias.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvCompanias_CellClick);
             // 
             // label1
             // 
@@ -105,9 +107,9 @@
             // 
             // btnAnadir
             // 
-            this.btnAnadir.Location = new System.Drawing.Point(129, 428);
+            this.btnAnadir.Location = new System.Drawing.Point(61, 428);
             this.btnAnadir.Name = "btnAnadir";
-            this.btnAnadir.Size = new System.Drawing.Size(341, 35);
+            this.btnAnadir.Size = new System.Drawing.Size(260, 35);
             this.btnAnadir.TabIndex = 7;
             this.btnAnadir.Text = "Añadir Compañía";
             this.btnAnadir.UseVisualStyleBackColor = true;
@@ -115,19 +117,30 @@
             // 
             // btnEliminar
             // 
-            this.btnEliminar.Location = new System.Drawing.Point(539, 428);
+            this.btnEliminar.Location = new System.Drawing.Point(681, 428);
             this.btnEliminar.Name = "btnEliminar";
-            this.btnEliminar.Size = new System.Drawing.Size(322, 35);
+            this.btnEliminar.Size = new System.Drawing.Size(247, 35);
             this.btnEliminar.TabIndex = 8;
             this.btnEliminar.Text = "Eliminar Compañía";
             this.btnEliminar.UseVisualStyleBackColor = true;
             this.btnEliminar.Click += new System.EventHandler(this.btnEliminar_Click);
+            // 
+            // btnModificar
+            // 
+            this.btnModificar.Location = new System.Drawing.Point(356, 428);
+            this.btnModificar.Name = "btnModificar";
+            this.btnModificar.Size = new System.Drawing.Size(284, 35);
+            this.btnModificar.TabIndex = 9;
+            this.btnModificar.Text = "Modificar Compañía";
+            this.btnModificar.UseVisualStyleBackColor = true;
+            this.btnModificar.Click += new System.EventHandler(this.btnModificar_Click);
             // 
             // FormCompanias
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1020, 552);
+            this.Controls.Add(this.btnModificar);
             this.Controls.Add(this.btnEliminar);
             this.Controls.Add(this.btnAnadir);
             this.Controls.Add(this.txtEmail);
@@ -158,5 +171,6 @@
         private System.Windows.Forms.TextBox txtEmail;
         private System.Windows.Forms.Button btnAnadir;
         private System.Windows.Forms.Button btnEliminar;
+        private System.Windows.Forms.Button btnModificar;
     }
 }

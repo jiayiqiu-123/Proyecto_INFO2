@@ -9,6 +9,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Windows.Forms.VisualStyles;
+using System.Media;
 
 namespace SimuladorDeWindowsForm
 {
@@ -18,6 +19,8 @@ namespace SimuladorDeWindowsForm
     {
         FlightPlanList ListaConflictos = new FlightPlanList();
         List<CambioVelocidad> recomendaciones = new List<CambioVelocidad>();
+        // reproductor para el sonido de alarma (MediaPlayer puede sonar a la vez que la música de fondo)
+        System.Windows.Media.MediaPlayer alarma = new System.Windows.Media.MediaPlayer();
 
         // Crea la ventana de aviso de conflicto con el tema y el icono de la aplicación.
         public FormConflicto()
@@ -39,6 +42,16 @@ namespace SimuladorDeWindowsForm
         // Al abrir la ventana se calculan y se muestran los cambios de velocidad recomendados.
         private void FormConflicto_Load(object sender, EventArgs e)
         {
+            try
+            {
+                alarma.Open(new Uri(System.IO.Path.GetFullPath("alarma.wav")));
+                alarma.Play();
+            }
+            catch (Exception)
+            {
+                // si no se encuentra el sonido, la ventana se abre igualmente sin sonar
+            }
+
             FlightPlanList enConflicto = ListaConflictos.EncontrarConflicto();
             int numero = enConflicto == null ? 0 : enConflicto.GetNumber();
             label1.Text = "Hay " + numero + " vuelos al mismo nivel cuyos círculos de seguridad se van a tocar. " +

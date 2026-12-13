@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Windows.Forms;
 using FlightLib;
+using System.Diagnostics;
 
 namespace SimuladorDeWindowsForm
 {
@@ -102,6 +103,59 @@ namespace SimuladorDeWindowsForm
         private void btnCerrar_Click(object sender, EventArgs e)
         {
             Close();
+        }
+
+        // para avisar a las compañías afectadas por cambios (abre con un mensaje a la compañía)
+        private void btnAvisar_Click(object sender, EventArgs e)
+        {
+            if (tablaCambios.SelectedRows.Count == 0)
+            {
+                MessageBox.Show("Selecciona en la tabla el cambio de velocidad que quieres avisar.");
+                return;
+            }
+
+            // remember!!: columnas: 1 = vuelo, 2 = compañía, 3 = velocidad anterior, 4 = velocidad nueva, 6 = email
+            DataGridViewRow fila = tablaCambios.SelectedRows[0];
+            string vuelo = fila.Cells[1].Value.ToString();
+            string compania = fila.Cells[2].Value.ToString();
+            string velocidadAnterior = fila.Cells[3].Value.ToString();
+            string velocidadNueva = fila.Cells[4].Value.ToString();
+            string email = fila.Cells[6].Value.ToString();
+
+            // si la compañía no está en la base de datos
+            if (!email.Contains("@"))
+            {
+                MessageBox.Show("La compañía " + compania + " no tiene email registrado.\nAñádela en Opciones → Compañías aéreas.");
+                return;
+            }
+
+            // asunto y texto del correo
+            string asunto = "Cambio de velocidad del vuelo " + vuelo;
+            string mensaje =
+                "Estimada compañía " + compania + ":\r\n\r\n" +
+                "Le informamos de que, para mantener la distancia de seguridad con otros vuelos, " +
+                "la velocidad del vuelo " + vuelo + " ha sido modificada de " + velocidadAnterior +
+                " a " + velocidadNueva + ".\r\n\r\n" +
+                "Un saludo,\r\n" +
+                "Control de tráfico aéreo";
+
+            // enlace de Gmail que abre directamente la ventana de "Redactar" con todo escrito
+            string enlace = "https://mail.google.com/mail/?view=cm&fs=1" +
+                "&to=" + Uri.EscapeDataString(email) +
+                "&su=" + Uri.EscapeDataString(asunto) +
+                "&body=" + Uri.EscapeDataString(mensaje);
+
+            Clipboard.SetText(mensaje);
+            try
+            {
+                Process.Start(enlace);
+            }
+            catch (Exception)
+            {
+                // si no se ha podido abrir el navegador, el mensaje ya está copiado y se puede pegar en cualquier correo
+                MessageBox.Show("No se ha podido abrir Gmail.\n" +
+                    "El mensaje ya está copiado: puedes pegarlo (Ctrl + V) en tu correo y enviarlo a " + email + ".");
+            }
         }
     }
 }

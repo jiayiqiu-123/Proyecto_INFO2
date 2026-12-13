@@ -57,19 +57,19 @@
             // panelEspacioAereo
             // 
             this.panelEspacioAereo.BackColor = System.Drawing.SystemColors.InactiveCaption;
-            this.panelEspacioAereo.Location = new System.Drawing.Point(332, 71);
+            this.panelEspacioAereo.Location = new System.Drawing.Point(332, 79);
             this.panelEspacioAereo.Margin = new System.Windows.Forms.Padding(3, 1, 3, 1);
             this.panelEspacioAereo.Name = "panelEspacioAereo";
-            this.panelEspacioAereo.Size = new System.Drawing.Size(914, 629);
+            this.panelEspacioAereo.Size = new System.Drawing.Size(914, 699);
             this.panelEspacioAereo.TabIndex = 1;
             this.panelEspacioAereo.Paint += new System.Windows.Forms.PaintEventHandler(this.PanelDeTrayectoria_Paint);
             // 
             // btnMover
             // 
-            this.btnMover.Location = new System.Drawing.Point(73, 79);
+            this.btnMover.Location = new System.Drawing.Point(73, 88);
             this.btnMover.Margin = new System.Windows.Forms.Padding(3, 1, 3, 1);
             this.btnMover.Name = "btnMover";
-            this.btnMover.Size = new System.Drawing.Size(177, 89);
+            this.btnMover.Size = new System.Drawing.Size(177, 99);
             this.btnMover.TabIndex = 2;
             this.btnMover.Text = "Mover un ciclo";
             this.btnMover.UseVisualStyleBackColor = true;
@@ -78,36 +78,36 @@
             // label1
             // 
             this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(262, 71);
+            this.label1.Location = new System.Drawing.Point(262, 79);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(62, 18);
+            this.label1.Size = new System.Drawing.Size(48, 20);
             this.label1.TabIndex = 0;
             this.label1.Text = "(0，0)";
             // 
             // label2
             // 
             this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(244, 680);
+            this.label2.Location = new System.Drawing.Point(244, 756);
             this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(80, 18);
+            this.label2.Size = new System.Drawing.Size(63, 20);
             this.label2.TabIndex = 3;
             this.label2.Text = "(0, 550)";
             // 
             // label4
             // 
             this.label4.AutoSize = true;
-            this.label4.Location = new System.Drawing.Point(1189, 48);
+            this.label4.Location = new System.Drawing.Point(1189, 53);
             this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(80, 18);
+            this.label4.Size = new System.Drawing.Size(63, 20);
             this.label4.TabIndex = 5;
             this.label4.Text = "(800, 0)";
             // 
             // btnSimulacionAutomatica
             // 
-            this.btnSimulacionAutomatica.Location = new System.Drawing.Point(73, 205);
+            this.btnSimulacionAutomatica.Location = new System.Drawing.Point(73, 228);
             this.btnSimulacionAutomatica.Margin = new System.Windows.Forms.Padding(3, 1, 3, 1);
             this.btnSimulacionAutomatica.Name = "btnSimulacionAutomatica";
-            this.btnSimulacionAutomatica.Size = new System.Drawing.Size(177, 84);
+            this.btnSimulacionAutomatica.Size = new System.Drawing.Size(177, 93);
             this.btnSimulacionAutomatica.TabIndex = 6;
             this.btnSimulacionAutomatica.Text = "Iniciar simulación automática";
             this.btnSimulacionAutomatica.UseVisualStyleBackColor = true;
@@ -120,10 +120,10 @@
             // 
             // buttonVerTablaVuelos
             // 
-            this.buttonVerTablaVuelos.Location = new System.Drawing.Point(73, 322);
+            this.buttonVerTablaVuelos.Location = new System.Drawing.Point(73, 358);
             this.buttonVerTablaVuelos.Margin = new System.Windows.Forms.Padding(4);
             this.buttonVerTablaVuelos.Name = "buttonVerTablaVuelos";
-            this.buttonVerTablaVuelos.Size = new System.Drawing.Size(177, 68);
+            this.buttonVerTablaVuelos.Size = new System.Drawing.Size(177, 76);
             this.buttonVerTablaVuelos.TabIndex = 7;
             this.buttonVerTablaVuelos.Text = "Tabla vuelos";
             this.buttonVerTablaVuelos.UseVisualStyleBackColor = true;
@@ -131,10 +131,10 @@
             // 
             // buttonPrediccion
             // 
-            this.buttonPrediccion.Location = new System.Drawing.Point(73, 415);
+            this.buttonPrediccion.Location = new System.Drawing.Point(73, 461);
             this.buttonPrediccion.Margin = new System.Windows.Forms.Padding(3, 1, 3, 1);
             this.buttonPrediccion.Name = "buttonPrediccion";
-            this.buttonPrediccion.Size = new System.Drawing.Size(177, 55);
+            this.buttonPrediccion.Size = new System.Drawing.Size(177, 61);
             this.buttonPrediccion.TabIndex = 8;
             this.buttonPrediccion.Text = "Hay Conflicto?";
             this.buttonPrediccion.UseVisualStyleBackColor = true;
@@ -142,10 +142,10 @@
             // 
             // btnReiniciar
             // 
-            this.btnReiniciar.Location = new System.Drawing.Point(1014, 35);
+            this.btnReiniciar.Location = new System.Drawing.Point(1014, 39);
             this.btnReiniciar.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.btnReiniciar.Name = "btnReiniciar";
-            this.btnReiniciar.Size = new System.Drawing.Size(170, 32);
+            this.btnReiniciar.Size = new System.Drawing.Size(170, 36);
             this.btnReiniciar.TabIndex = 9;
             this.btnReiniciar.Text = "Reiniciar Simulación";
             this.btnReiniciar.UseVisualStyleBackColor = true;
@@ -153,10 +153,10 @@
             // 
             // btnCambiarVelocidad
             // 
-            this.btnCambiarVelocidad.Location = new System.Drawing.Point(1258, 221);
+            this.btnCambiarVelocidad.Location = new System.Drawing.Point(1258, 246);
             this.btnCambiarVelocidad.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.btnCambiarVelocidad.Name = "btnCambiarVelocidad";
-            this.btnCambiarVelocidad.Size = new System.Drawing.Size(138, 55);
+            this.btnCambiarVelocidad.Size = new System.Drawing.Size(138, 61);
             this.btnCambiarVelocidad.TabIndex = 10;
             this.btnCambiarVelocidad.Text = "Cambiar Velocidad";
             this.btnCambiarVelocidad.UseVisualStyleBackColor = true;
@@ -164,10 +164,10 @@
             // 
             // GuardarFlightPlanList
             // 
-            this.GuardarFlightPlanList.Location = new System.Drawing.Point(73, 511);
+            this.GuardarFlightPlanList.Location = new System.Drawing.Point(73, 568);
             this.GuardarFlightPlanList.Margin = new System.Windows.Forms.Padding(3, 1, 3, 1);
             this.GuardarFlightPlanList.Name = "GuardarFlightPlanList";
-            this.GuardarFlightPlanList.Size = new System.Drawing.Size(177, 55);
+            this.GuardarFlightPlanList.Size = new System.Drawing.Size(177, 61);
             this.GuardarFlightPlanList.TabIndex = 11;
             this.GuardarFlightPlanList.Text = "Guardar Flight Plan List en txt";
             this.GuardarFlightPlanList.UseVisualStyleBackColor = true;
@@ -175,10 +175,10 @@
             // 
             // buttonDeshacer
             // 
-            this.buttonDeshacer.Location = new System.Drawing.Point(73, 601);
+            this.buttonDeshacer.Location = new System.Drawing.Point(73, 668);
             this.buttonDeshacer.Margin = new System.Windows.Forms.Padding(4);
             this.buttonDeshacer.Name = "buttonDeshacer";
-            this.buttonDeshacer.Size = new System.Drawing.Size(177, 56);
+            this.buttonDeshacer.Size = new System.Drawing.Size(177, 62);
             this.buttonDeshacer.TabIndex = 12;
             this.buttonDeshacer.Text = "Deshacer movimiento";
             this.buttonDeshacer.UseVisualStyleBackColor = true;
@@ -187,29 +187,29 @@
             // lblCronometro
             // 
             this.lblCronometro.AutoSize = true;
-            this.lblCronometro.Location = new System.Drawing.Point(262, 42);
+            this.lblCronometro.Location = new System.Drawing.Point(262, 47);
             this.lblCronometro.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblCronometro.Name = "lblCronometro";
-            this.lblCronometro.Size = new System.Drawing.Size(143, 18);
+            this.lblCronometro.Size = new System.Drawing.Size(122, 20);
             this.lblCronometro.TabIndex = 13;
             this.lblCronometro.Text = "Tiempo: 00:00.0";
             // 
             // lblPaso
             // 
             this.lblPaso.AutoSize = true;
-            this.lblPaso.Location = new System.Drawing.Point(413, 42);
+            this.lblPaso.Location = new System.Drawing.Point(413, 47);
             this.lblPaso.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblPaso.Name = "lblPaso";
-            this.lblPaso.Size = new System.Drawing.Size(107, 18);
+            this.lblPaso.Size = new System.Drawing.Size(83, 20);
             this.lblPaso.TabIndex = 14;
             this.lblPaso.Text = "Paso: 0 / 0";
             // 
             // btnVelocidadReproduccion
             // 
-            this.btnVelocidadReproduccion.Location = new System.Drawing.Point(528, 37);
+            this.btnVelocidadReproduccion.Location = new System.Drawing.Point(528, 41);
             this.btnVelocidadReproduccion.Margin = new System.Windows.Forms.Padding(4);
             this.btnVelocidadReproduccion.Name = "btnVelocidadReproduccion";
-            this.btnVelocidadReproduccion.Size = new System.Drawing.Size(147, 29);
+            this.btnVelocidadReproduccion.Size = new System.Drawing.Size(147, 32);
             this.btnVelocidadReproduccion.TabIndex = 15;
             this.btnVelocidadReproduccion.Text = "Velocidad x1";
             this.btnVelocidadReproduccion.UseVisualStyleBackColor = true;
@@ -217,7 +217,7 @@
             // 
             // trackBarTimeline
             // 
-            this.trackBarTimeline.Location = new System.Drawing.Point(332, 704);
+            this.trackBarTimeline.Location = new System.Drawing.Point(332, 782);
             this.trackBarTimeline.Margin = new System.Windows.Forms.Padding(4);
             this.trackBarTimeline.Name = "trackBarTimeline";
             this.trackBarTimeline.Size = new System.Drawing.Size(888, 69);
@@ -228,18 +228,18 @@
             // label5
             // 
             this.label5.AutoSize = true;
-            this.label5.Location = new System.Drawing.Point(201, 714);
+            this.label5.Location = new System.Drawing.Point(201, 793);
             this.label5.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label5.Name = "label5";
-            this.label5.Size = new System.Drawing.Size(143, 18);
+            this.label5.Size = new System.Drawing.Size(122, 20);
             this.label5.TabIndex = 18;
             this.label5.Text = "Barra de tiempo";
             // 
             // btnCambiarAltitud
             // 
-            this.btnCambiarAltitud.Location = new System.Drawing.Point(1258, 291);
+            this.btnCambiarAltitud.Location = new System.Drawing.Point(1260, 337);
             this.btnCambiarAltitud.Name = "btnCambiarAltitud";
-            this.btnCambiarAltitud.Size = new System.Drawing.Size(138, 57);
+            this.btnCambiarAltitud.Size = new System.Drawing.Size(138, 63);
             this.btnCambiarAltitud.TabIndex = 19;
             this.btnCambiarAltitud.Text = "Cambiar Altitud";
             this.btnCambiarAltitud.UseVisualStyleBackColor = true;
@@ -247,9 +247,9 @@
             // 
             // btnTema
             // 
-            this.btnTema.Location = new System.Drawing.Point(1258, 71);
+            this.btnTema.Location = new System.Drawing.Point(1258, 79);
             this.btnTema.Name = "btnTema";
-            this.btnTema.Size = new System.Drawing.Size(140, 58);
+            this.btnTema.Size = new System.Drawing.Size(140, 64);
             this.btnTema.TabIndex = 20;
             this.btnTema.Text = "Tema: Claro";
             this.btnTema.UseVisualStyleBackColor = true;
@@ -257,9 +257,9 @@
             // 
             // btnEstiloTrayectorias
             // 
-            this.btnEstiloTrayectorias.Location = new System.Drawing.Point(1258, 141);
+            this.btnEstiloTrayectorias.Location = new System.Drawing.Point(1258, 157);
             this.btnEstiloTrayectorias.Name = "btnEstiloTrayectorias";
-            this.btnEstiloTrayectorias.Size = new System.Drawing.Size(140, 68);
+            this.btnEstiloTrayectorias.Size = new System.Drawing.Size(140, 76);
             this.btnEstiloTrayectorias.TabIndex = 21;
             this.btnEstiloTrayectorias.Text = "Estilo de trayectorias";
             this.btnEstiloTrayectorias.UseVisualStyleBackColor = true;
@@ -267,9 +267,9 @@
             // 
             // btnCambiosVelocidad
             // 
-            this.btnCambiosVelocidad.Location = new System.Drawing.Point(1258, 402);
+            this.btnCambiosVelocidad.Location = new System.Drawing.Point(1258, 425);
             this.btnCambiosVelocidad.Name = "btnCambiosVelocidad";
-            this.btnCambiosVelocidad.Size = new System.Drawing.Size(140, 68);
+            this.btnCambiosVelocidad.Size = new System.Drawing.Size(140, 76);
             this.btnCambiosVelocidad.TabIndex = 22;
             this.btnCambiosVelocidad.Text = "Registros de cambios de velocidad";
             this.btnCambiosVelocidad.UseVisualStyleBackColor = true;
@@ -277,9 +277,9 @@
             // 
             // FormSimulacion
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 18F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1408, 772);
+            this.ClientSize = new System.Drawing.Size(1408, 858);
             this.Controls.Add(this.btnCambiosVelocidad);
             this.Controls.Add(this.btnEstiloTrayectorias);
             this.Controls.Add(this.btnTema);

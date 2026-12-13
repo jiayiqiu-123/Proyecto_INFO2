@@ -8,6 +8,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using FlightLib;
+using System.Media;
 
 namespace SimuladorDeWindowsForm
 {
@@ -20,10 +21,18 @@ namespace SimuladorDeWindowsForm
 
         string usuarioActual = "";   // usuario con la sesión abierta ("" si no hay ninguno)
 
+        SoundPlayer musica = new SoundPlayer("musica.wav");     // música de fondo
+        bool musicaActivada = false;
+
+        // iconos del botón de música
+        string iconoMusicaOn = "\U0001F50A";    // 🔊 altavoz
+        string iconoMusicaOff = "\U0001F507";   // 🔇 altavoz tachado
+
         // Crea la ventana principal: icono, tamaño inicial, eventos de login y de tema, y colores del tema.
         public Principal()
         {
             InitializeComponent();
+            menuMusica.Text = iconoMusicaOff;
             this.Icon = LogoApp.Icono();
             AjustarTamañoInicial();
             panelLogin.SesionIniciada += PanelLogin_SesionIniciada;
@@ -359,6 +368,30 @@ namespace SimuladorDeWindowsForm
             // abre la ventana que nos da la opción apra ver, añadir y eliminar las compañías
             FormCompanias f = new FormCompanias();
             f.ShowDialog();
+        }
+
+        private void menuMusica_Click(object sender, EventArgs e)
+        {
+            if (musicaActivada == false)
+            {
+                try
+                {
+                    // reproducir en bucle 
+                    musica.PlayLooping();
+                    musicaActivada = true;
+                    menuMusica.Text = iconoMusicaOn;
+                }
+                catch (Exception)
+                {
+                    MessageBox.Show("No se ha encontrado la música (musica.wav).");
+                }
+            }
+            else
+            {
+                musica.Stop();
+                musicaActivada = false;
+                menuMusica.Text = iconoMusicaOff;
+            }
         }
     }
 }

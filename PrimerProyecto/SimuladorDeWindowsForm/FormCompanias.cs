@@ -166,5 +166,65 @@ namespace SimuladorDeWindowsForm
             if (baseAbierta)
                 mi_base.Cerrar();
         }
+
+        private void btnModificar_Click(object sender, EventArgs e)
+        {
+            // para tener en cuenta que compañía vamos a modificar
+            if (txtNombre.Text == "")
+            {
+                MessageBox.Show("Selecciona una compañía de la tabla o escribe su nombre.");
+                return;
+            }
+
+            if (txtTelefono.Text != "" && !TelefonoValido(txtTelefono.Text))
+            {
+                MessageBox.Show("El teléfono solo puede tener números (de 6 a 15 cifras, con un + opcional al principio).");
+                return;
+            }
+            if (txtEmail.Text != "" && !txtEmail.Text.Contains("@"))
+            {
+                MessageBox.Show("El email no es correcto.");
+                return;
+            }
+
+            int resultado;
+            try
+            {
+                resultado = mi_base.ModificarCompania(txtNombre.Text, txtTelefono.Text, txtEmail.Text);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error al modificar en la base de datos: " + ex.Message);
+                return;
+            }
+
+            if (resultado == -2)
+            {
+                MessageBox.Show("Rellena todos los campos.");
+            }
+            else if (resultado == -1)
+            {
+                MessageBox.Show("No existe ninguna compañía con ese nombre.");
+            }
+            else
+            {
+                MessageBox.Show("Compañía modificada.");
+                LimpiarCampos();
+                MostrarCompanias();
+            }
+        }
+
+        private void dgvCompanias_CellClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 0)
+            {
+                DataGridViewRow fila = dgvCompanias.Rows[e.RowIndex];
+                // columnas: 0 = nombre, 1 = teléfono, 2 = email
+                txtNombre.Text = fila.Cells[0].Value.ToString();
+                txtTelefono.Text = fila.Cells[1].Value.ToString();
+                txtEmail.Text = fila.Cells[2].Value.ToString();
+            }
+        }
     }
+    
 }
