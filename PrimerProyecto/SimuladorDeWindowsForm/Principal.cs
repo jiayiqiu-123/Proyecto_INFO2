@@ -370,6 +370,7 @@ namespace SimuladorDeWindowsForm
             f.ShowDialog();
         }
 
+        // Botón de música: enciende la música de fondo en bucle o la apaga, y cambia el icono del altavoz.
         private void menuMusica_Click(object sender, EventArgs e)
         {
             if (musicaActivada == false)

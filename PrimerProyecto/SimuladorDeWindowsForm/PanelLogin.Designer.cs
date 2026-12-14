@@ -129,8 +129,7 @@
             //
             // PanelLogin
             //
-            this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 18F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Inherit;
             this.Controls.Add(this.btnRegistrar);
             this.Controls.Add(this.btnEntrar);
             this.Controls.Add(this.lblMensaje);

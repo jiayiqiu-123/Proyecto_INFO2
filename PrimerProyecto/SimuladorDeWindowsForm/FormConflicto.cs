@@ -19,8 +19,6 @@ namespace SimuladorDeWindowsForm
     {
         FlightPlanList ListaConflictos = new FlightPlanList();
         List<CambioVelocidad> recomendaciones = new List<CambioVelocidad>();
-        // reproductor para el sonido de alarma (MediaPlayer puede sonar a la vez que la música de fondo)
-        System.Windows.Media.MediaPlayer alarma = new System.Windows.Media.MediaPlayer();
 
         // Crea la ventana de aviso de conflicto con el tema y el icono de la aplicación.
         public FormConflicto()
@@ -42,14 +40,14 @@ namespace SimuladorDeWindowsForm
         // Al abrir la ventana se calculan y se muestran los cambios de velocidad recomendados.
         private void FormConflicto_Load(object sender, EventArgs e)
         {
+            // sonido de alarma (suena a la vez que la música de fondo)
             try
             {
-                alarma.Open(new Uri(System.IO.Path.GetFullPath("alarma.wav")));
-                alarma.Play();
+                Sonido.Reproducir("alarma.wav", "alarma");
             }
             catch (Exception)
             {
-                // si no se encuentra el sonido, la ventana se abre igualmente sin sonar
+                // si no se puede reproducir el sonido, la ventana se abre igualmente sin sonar
             }
 
             FlightPlanList enConflicto = ListaConflictos.EncontrarConflicto();

@@ -167,6 +167,7 @@ namespace SimuladorDeWindowsForm
                 mi_base.Cerrar();
         }
 
+        // Botón Modificar: cambia el teléfono y el email de la compañía con el nombre escrito.
         private void btnModificar_Click(object sender, EventArgs e)
         {
             // para tener en cuenta que compañía vamos a modificar
@@ -214,6 +215,7 @@ namespace SimuladorDeWindowsForm
             }
         }
 
+        // Al hacer clic en una fila de la tabla, copia los datos de esa compañía en las cajas de texto para poder modificarla o borrarla.
         private void dgvCompanias_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex >= 0)
